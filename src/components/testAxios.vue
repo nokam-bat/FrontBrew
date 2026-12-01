@@ -34,26 +34,24 @@
     <!-- Détails de la brasserie -->
      <!-- US 06 : masquer les anciens détails pendant l'attente ou une erreur. -->
     <div v-if="details && !isLoading && !error">
-      <h1>{{ brewery.name }} - {{ brewery.brewery_type }}</h1>
-      <h2>Adresse</h2>
-      <p>
-        {{ brewery.address_1 }}
-        <br v-if="brewery.address_2">
-        {{ brewery.address_2 }}
-        <br v-if="brewery.address_3">
-        {{ brewery.address_3 }}
-        <br>
-        {{ brewery.postal_code }} {{ brewery.city }}
-        <br>
-        {{ brewery.state_province }}, {{ brewery.country }}
-      </p>
-      <h2 v-if="brewery.phone">Contact</h2>
-      <p v-if="brewery.phone">{{ brewery.phone }}</p>
-      <h2 v-if="brewery.website_url">Site web</h2>
-      <!-- Pour l'instant le lien ne fonctionne pas -->
-      <a href="brewery.website_url" target="_blank" rel="noopener noreferrer" v-if="brewery.website_url"> <!-- Modification de la syntaxe pour prévenir une erreur de compilation -->
-        {{ brewery.website_url }}
-      </a>
+      <FicheBrasserie :brewery="{
+    id: 'dd87a0e6-c13b-49ac-ad00-e4ee2ca428be',
+    name: 'Pint',
+    brewery_type: 'brewpub',
+    address_1: '332 Clay St',
+    address_2: null,
+    address_3: null,
+    city: 'Kerrville',
+    state_province: 'Texas',
+    postal_code: '78028-4502',
+    country: 'United States',
+    longitude: -99.141,
+    latitude: 30.0494005,
+    phone: '8303157468',
+    website_url: 'http://www.pintandplow.com',
+    state: 'Texas',
+    street: '332 Clay St'
+  }"/>
     </div>
 
   </div>
@@ -64,9 +62,10 @@ import axios from 'axios'
 import MediaList from './MediaList.vue'
 import SearchBar from './SearchBar.vue' // US 04 : importer le composant de barre de recherche
 import { searchBreweries as searchBreweriesApi} from '../services/breweries.js' // US 04 : importation de la fonction qui apelle l'API
+import FicheBrasserie from './FicheBrasserie.vue';
 
 export default {
-  components: { MediaList, SearchBar },
+  components: { MediaList, SearchBar, FicheBrasserie },
 
   data() {
     return {
