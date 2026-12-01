@@ -1,5 +1,9 @@
 # FrontBrew
 
+## Warning
+
+Après quelques tests effectués par le groupe de David et Aleksander, certains liens vers les "sites des brasseries" sont frauduleux. Faites donc bien attention en essayant les liens !
+
 ## Présentation du projet
 
 **FrontBrew** est une application web développée avec Vue.js 3, dont l'objectif est de découvrir et d'explorer des brasseries à travers le monde grâce à l'API publique Open Brewery DB.
