@@ -1,7 +1,8 @@
 // US 04 : isoler la recherche dans le service API
 import axios from 'axios'
 
-const SEARCH_URL = 'https://api.openbrewerydb.org/v1/breweries/search'
+const BASE_URL = 'https://api.openbrewerydb.org/v1/breweries'
+const SEARCH_URL = `${BASE_URL}/search`
 
 export async function searchBreweries(rawQuery) {
   const term = rawQuery.trim()
@@ -14,9 +15,8 @@ export async function searchBreweries(rawQuery) {
   const response = await axios.get(url.toString())
   return response.data // Le tableau, pas l'objet réponse Axios complet.
 }
-// US 09 : fiche d'une brasserie et filtres
 
-const BASE_URL = 'https://api.openbrewerydb.org/v1/breweries'
+
 
 // Types acceptés par le paramètre by_type (documentation Open Brewery DB).
 export const BREWERY_TYPES = [

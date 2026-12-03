@@ -61,4 +61,15 @@ describe('US 04 — SearchBar', () => {
     await w.get('form').trigger('submit')
     expect(w.emitted('search')).toBeUndefined()
   })
+  it('ne recherche pas pendant la composition d’un caractère', async () => {
+  const w = render()
+  await w.get('input').setValue('Alpine')
+
+  await w.get('input').trigger('keydown', {
+    key: 'Enter',
+    isComposing: true,
+  })
+
+  expect(w.emitted('search')).toBeUndefined()
+  })
 })

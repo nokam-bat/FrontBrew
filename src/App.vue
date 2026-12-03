@@ -17,7 +17,9 @@ import logo from './assets/beer_logo.png'
   </header>
 
   <main class="main"> 
-    <RouterView /> <!-- enlevé Axios-->
+    
+    <!-- Affiche la page correspondant à la route actuelle -->
+    <RouterView />
   </main>
 
   <footer class="footer">
