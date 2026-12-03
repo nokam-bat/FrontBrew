@@ -18,6 +18,20 @@ Projet réalisé par :
 - Julie
 - Camille
 
+
+## Utilisation de l’IA
+Voici l’utilisation de l’IA pour les différents membres du groupe (et quelle IA a été utilisée).
+### Julie
+### Noor
+### Camille
+*IA utilisée :* Copilot
+- *Erreurs :* Comprendre les erreurs que je ne connaissais pas et les pistes possibles de problèmes afin de pouvoir les corriger rapidement.
+- *Maps :* Savoir s’il était possible de faire un iframe maps (basé sur un modèle que j’avais déjà fait) avec la latitude et la longitude et quelle forme prenait cette URL maps.
+- *Site des brasseries :* Améliorer le chemin vers les sites des brasseries en le calculant automatiquement grâce à compute. Cela concerne Website URL et website label (l’URL véritable et le chemin du site affiché sur le site).
+- *Amélioration d’adresse :* Avant, je gérais l’adresse avec plein de v-if (car beaucoup de champs pouvaient être nul), j’ai demandé pour avoir une version plus propre. Elle est donc maintenant calculée (computed) en tant qu’address line.
+- *CSS :* Je n’ai pas fait le CSS moi-même.
+- *Question sur les technologies :* Pour une partie qui n’est plus disponible maintenant. C’était un test de code avec Axios et j’ai posé plusieurs questions pour comprendre le fonctionnement d’axios.
+ 
 ## Technologies utilisées
 
 ### Environnement de développement
