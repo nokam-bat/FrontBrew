@@ -1,12 +1,8 @@
 // US 09 : tests de la fiche avec des réponses API simulées
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
-import axios from 'axios'
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
 import BreweryDetail from '../BreweryDetail.vue'
-import TestAxios from '../testAxios.vue'
 
-// Aucun appel au vrai serveur pendant ces tests.
-vi.mock('axios', () => ({ default: { get: vi.fn() } }))
 
 // Réponse simulée de GET /breweries/{id}
 const fullBrewery = {
@@ -64,68 +60,5 @@ describe('US 09 — BreweryDetail.vue', () => {
     const wrapper = mount(BreweryDetail, { props: { brewery: fullBrewery } })
     await wrapper.get('[data-test="back"]').trigger('click')
     expect(wrapper.emitted('back')).toHaveLength(1)
-  })
-})
-
-describe('US 09 — fiche reliée à l’API dans testAxios.vue', () => {
-  let wrapper
-  beforeEach(() => {
-    axios.get.mockReset()
-    wrapper = mount(TestAxios, { attachTo: document.body })
-  })
-  afterEach(() => {
-    wrapper.unmount()
-    document.body.innerHTML = ''
-  })
-
-  // Affiche une liste, prépare la réponse de la fiche, puis clique sur « Voir les détails ».
-  async function openFirstDetail(mockDetailResponse) {
-    axios.get.mockResolvedValueOnce({ data: [fullBrewery] })
-    await wrapper.vm.ShowBreweries()
-    await flushPromises()
-    mockDetailResponse()
-    await wrapper.get('[data-test="details"]').trigger('click')
-  }
-
-  it('appelle l’API avec l’identifiant de la fiche', async () => {
-    await openFirstDetail(() => axios.get.mockResolvedValueOnce({ data: fullBrewery }))
-    await flushPromises()
-
-    expect(axios.get).toHaveBeenLastCalledWith(
-      'https://api.openbrewerydb.org/v1/breweries/b54b16e1-ac3b-4bff-a11f-f7ae9ddc27e0',
-    )
-    expect(wrapper.get('[data-test="detail"]').text()).toContain('Brasserie artisanale Broyarde')
-  })
-
-  it('réutilise le loader du sprint 1 pendant le chargement de la fiche', async () => {
-    let resolve
-    await openFirstDetail(() => axios.get.mockReturnValueOnce(new Promise((r) => (resolve = r))))
-
-    expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
-    expect(wrapper.find('[data-test="detail"]').exists()).toBe(false)
-
-    resolve({ data: fullBrewery })
-    await flushPromises()
-    expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="detail"]').exists()).toBe(true)
-  })
-
-  it('réutilise le message d’erreur du sprint 1 si la fiche ne charge pas', async () => {
-    await openFirstDetail(() => axios.get.mockRejectedValueOnce({ response: { status: 404 } }))
-    await flushPromises()
-
-    const alert = wrapper.get('[data-test="error"]')
-    expect(alert.text()).toContain('Le serveur ne peut pas traiter la demande.')
-    expect(alert.text()).toContain('Code : 404')
-    expect(wrapper.find('[data-test="detail"]').exists()).toBe(false)
-  })
-
-  it('revient à la liste avec « Retour à la liste »', async () => {
-    await openFirstDetail(() => axios.get.mockResolvedValueOnce({ data: fullBrewery }))
-    await flushPromises()
-
-    await wrapper.get('[data-test="back"]').trigger('click')
-    expect(wrapper.find('[data-test="detail"]').exists()).toBe(false)
-    expect(wrapper.findAll('[data-test="media-card"]')).toHaveLength(1)
   })
 })

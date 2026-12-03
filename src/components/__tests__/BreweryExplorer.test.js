@@ -1,45 +1,109 @@
-// US 06 : Test Axios
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import axios from 'axios'
 import BreweryExplorer from '../BreweryExplorer.vue'
 import MediaList from '../MediaList.vue'
 
-// Aucun appel au vrai serveur pendant ces tests.
-vi.mock('axios', () => ({ default: { get: vi.fn() } }))
+// Aucun appel au vrai serveur.
+vi.mock('axios', () => ({
+  default: { get: vi.fn() },
+}))
 
-// On décide quand la requête se termine, pour tester l'attente.
+// On vérifie la navigation sans ouvrir une autre page.
+const { push } = vi.hoisted(() => ({
+  push: vi.fn(),
+}))
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push }),
+}))
+
 function deferred() {
   let resolve
   let reject
+
   const promise = new Promise((res, rej) => {
     resolve = res
     reject = rej
   })
+
   return { promise, resolve, reject }
 }
 
-describe('US 06 — chargement et erreurs', () => {
+describe('BreweryExplorer — chargement et erreurs', () => {
   let wrapper
+
   beforeEach(() => {
     axios.get.mockReset()
-    wrapper = mount(BreweryExplorer, { attachTo: document.body})
+    push.mockReset()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
-  afterEach(() => {
-    wrapper.unmount()
-    document.body.innerHTML = ''
-})
 
-  async function search() {
-    await wrapper.get('input').setValue('Lac')
+  afterEach(() => {
+    wrapper?.unmount()
+    wrapper = undefined
+    document.body.innerHTML = ''
+    vi.restoreAllMocks()
+  })
+
+  function mountExplorer() {
+    wrapper = mount(BreweryExplorer, {
+      attachTo: document.body,
+    })
+  }
+
+  // Termine le chargement automatique avant de tester une autre action.
+  async function renderReady(items = []) {
+    axios.get.mockResolvedValueOnce({ data: items })
+    mountExplorer()
+    await flushPromises()
+
+    // Les assertions suivantes concernent uniquement l'action testée.
+    axios.get.mockClear()
+  }
+
+  async function clickButton(label) {
     const button = wrapper.findAll('button')
-      .find(b => b.text() === 'Rechercher')
+      .find(button => button.text() === label)
+
+    expect(button).toBeDefined()
     await button.trigger('click')
   }
 
-  it('affiche le loader et masque la liste pendant l’attente', async () => {
+  async function search() {
+    await wrapper.get('input[type="search"]').setValue('Lac')
+    await clickButton('Rechercher')
+  }
+
+  it('charge automatiquement les brasseries à l’ouverture', async () => {
     const request = deferred()
     axios.get.mockReturnValueOnce(request.promise)
+
+    mountExplorer()
+    await wrapper.vm.$nextTick()
+
+    expect(axios.get).toHaveBeenCalledTimes(1)
+    expect(axios.get).toHaveBeenCalledWith(
+      'https://api.openbrewerydb.org/v1/breweries?per_page=21',
+    )
+    expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
+    expect(wrapper.findComponent(MediaList).exists()).toBe(false)
+
+    request.resolve({
+      data: [{ id: '1', name: 'Brasserie du Lac' }],
+    })
+    await flushPromises()
+
+    expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Brasserie du Lac')
+  })
+
+  it('affiche le loader et masque la liste pendant la recherche', async () => {
+    await renderReady([{ id: 'old', name: 'Ancien résultat' }])
+
+    const request = deferred()
+    axios.get.mockReturnValueOnce(request.promise)
+
     await search()
 
     expect(axios.get).toHaveBeenCalledTimes(1)
@@ -51,16 +115,22 @@ describe('US 06 — chargement et erreurs', () => {
     await flushPromises()
   })
 
-  it('affiche les cartes après un succès', async () => {
+  it('affiche les cartes après une recherche réussie', async () => {
+    await renderReady()
+
     const request = deferred()
     axios.get.mockReturnValueOnce(request.promise)
+
     await search()
+
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
 
-    request.resolve({ data: [
-      { id: '1', name: 'Brasserie du Lac' },
-      { id: '2', name: 'Brasserie des Alpes' },
-    ] })
+    request.resolve({
+      data: [
+        { id: '1', name: 'Brasserie du Lac' },
+        { id: '2', name: 'Brasserie des Alpes' },
+      ],
+    })
     await flushPromises()
 
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
@@ -70,14 +140,28 @@ describe('US 06 — chargement et erreurs', () => {
   })
 
   it.each([
-    ['500', { response: { status: 500 } },
-      'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'],
-    ['ERR_NETWORK', { request: {}, code: 'ERR_NETWORK' },
-      'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'],
-  ])('affiche le message et le code %s après un échec', async (code, failure, message) => {
+    [
+      '500',
+      { response: { status: 500 } },
+      'Le serveur ne peut pas traiter la demande. Réessaie plus tard.',
+    ],
+    [
+      'ERR_NETWORK',
+      { request: {}, code: 'ERR_NETWORK' },
+      'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.',
+    ],
+  ])('affiche le message et le code %s après un échec', async (
+    code,
+    failure,
+    message,
+  ) => {
+    await renderReady()
+
     const request = deferred()
     axios.get.mockReturnValueOnce(request.promise)
+
     await search()
+
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
 
     request.reject(failure)
@@ -85,42 +169,76 @@ describe('US 06 — chargement et erreurs', () => {
 
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
     expect(wrapper.findComponent(MediaList).exists()).toBe(false)
+
     const alert = wrapper.get('[data-test="error"]')
+
     expect(alert.attributes('role')).toBe('alert')
     expect(alert.text()).toContain(message)
-    expect(alert.text()).toContain('Code : ' + code)
+    expect(alert.text()).toContain(`Code : ${code}`)
   })
 
-  it('laisse MediaList afficher son message après un succès vide', async () => {
+  it('affiche le message de résultat vide après une recherche sans résultat', async () => {
+    await renderReady()
+
     axios.get.mockResolvedValueOnce({ data: [] })
+
     await search()
     await flushPromises()
 
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
     expect(wrapper.find('[data-test="error"]').exists()).toBe(false)
-    expect(wrapper.get('[data-test="empty"]').exists()).toBe(true)
+    expect(wrapper.find('[data-test="empty"]').exists()).toBe(true)
   })
 
   it.each([
-    ['Voir tout', 'ShowBreweries', []],
-    ['Aléatoire', 'getRandomBrewery', []],
-    ['Détails', 'getBreweryDetails', ['1']],
-  ])('gère aussi le cycle de %s', async (label, method, args) => {
+    [
+      'Voir tout',
+      'https://api.openbrewerydb.org/v1/breweries?per_page=21',
+    ],
+    [
+      'Brasserie aléatoire',
+      'https://api.openbrewerydb.org/v1/breweries/random',
+    ],
+  ])('gère le chargement au clic sur « %s »', async (label, url) => {
+    await renderReady()
+
     const request = deferred()
     axios.get.mockReturnValueOnce(request.promise)
 
-    const pending = wrapper.vm[method](...args)
-    await wrapper.vm.$nextTick()
+    await clickButton(label)
+
+    expect(axios.get).toHaveBeenCalledTimes(1)
+    expect(axios.get).toHaveBeenCalledWith(url)
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
     expect(wrapper.findComponent(MediaList).exists()).toBe(false)
 
-    request.resolve({ data: method === 'getBreweryDetails'
-      ? { id: '1', name: 'Résultat de test' }
-      : [{ id: '1', name: 'Résultat de test' }] })
-    await pending
+    request.resolve({
+      data: [{ id: '1', name: 'Résultat de test' }],
+    })
     await flushPromises()
 
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('Résultat de test')
+  })
+
+  it('cache la liste sans appeler l’API', async () => {
+    await renderReady([{ id: '1', name: 'Brasserie du Lac' }])
+
+    expect(wrapper.find('[data-test="media-card"]').exists()).toBe(true)
+
+    await clickButton('Cacher tout')
+
+    expect(wrapper.findComponent(MediaList).exists()).toBe(false)
+    expect(axios.get).not.toHaveBeenCalled()
+  })
+
+  it('ouvre la route de la brasserie au clic sur les détails', async () => {
+    await renderReady([{ id: 'abc-123', name: 'Brasserie du Lac' }])
+
+    await wrapper.get('[data-test="details"]').trigger('click')
+
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledWith('/breweries/abc-123')
+    expect(axios.get).not.toHaveBeenCalled()
   })
 })

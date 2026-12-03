@@ -3,11 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import axios from 'axios'
 import BreweryFilters from '../BreweryFilters.vue'
-import TestAxios from '../testAxios.vue'
+import BreweryExplorer from '../BreweryExplorer.vue'
 import { filterBreweries, getBreweryById, toUserError } from '../../services/breweries.js'
 
 vi.mock('axios', () => ({ default: { get: vi.fn() } }))
 beforeEach(() => axios.get.mockReset())
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}))
 
 describe('US 09 — service', () => {
   it('cherche avec une partie du nom (by_name)', async () => {
@@ -95,24 +99,48 @@ describe('US 09 — BreweryFilters.vue', () => {
   })
 })
 
-describe('US 09 — filtres dans testAxios.vue', () => {
+describe('US 09 — filtres dans BreweryExplorer.vue', () => {
   let wrapper
-  beforeEach(() => {
-    wrapper = mount(TestAxios, { attachTo: document.body })
+
+  beforeEach(async () => {
+    // Réponse au chargement automatique à l'ouverture.
+    axios.get.mockResolvedValueOnce({ data: [] })
+
+    wrapper = mount(BreweryExplorer, {
+      attachTo: document.body,
+    })
+
+    await flushPromises()
+    axios.get.mockClear()
   })
+
   afterEach(() => {
-    wrapper.unmount()
+    wrapper?.unmount()
     document.body.innerHTML = ''
   })
 
   it('affiche le loader puis les cartes trouvées par partie de nom', async () => {
     let resolve
-    axios.get.mockReturnValueOnce(new Promise((r) => (resolve = r)))
-    await wrapper.get('[data-test="filter-name"]').setValue('alp')
-    await wrapper.get('[data-test="filter-submit"]').trigger('click')
+    axios.get.mockReturnValueOnce(
+      new Promise((r) => {
+        resolve = r
+      }),
+    )
 
+    const filters = wrapper.getComponent(BreweryFilters)
+
+    await filters.get('[data-test="filter-name"]').setValue('alp')
+    await filters.get('form').trigger('submit')
+
+    expect(axios.get).toHaveBeenCalledTimes(1)
+
+    const url = new URL(axios.get.mock.calls[0][0])
+    expect(url.searchParams.get('by_name')).toBe('alp')
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(true)
-    resolve({ data: [{ id: '1', name: 'Alpine Beer Company' }] })
+
+    resolve({
+      data: [{ id: '1', name: 'Alpine Beer Company' }],
+    })
     await flushPromises()
 
     expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
@@ -120,11 +148,18 @@ describe('US 09 — filtres dans testAxios.vue', () => {
     expect(wrapper.text()).toContain('Alpine Beer Company')
   })
 
-  it('affiche « 404 - Not found » si aucun résultat', async () => {
+  it('affiche le message de résultat vide si aucun résultat', async () => {
     axios.get.mockResolvedValueOnce({ data: [] })
-    await wrapper.get('[data-test="filter-name"]').setValue('zzzz')
-    await wrapper.get('[data-test="filter-submit"]').trigger('click')
+
+    const filters = wrapper.getComponent(BreweryFilters)
+
+    await filters.get('[data-test="filter-name"]').setValue('zzzz')
+    await filters.get('form').trigger('submit')
     await flushPromises()
-    expect(wrapper.get('[data-test="empty"]').text()).toContain('404 - Not found')
+
+    expect(wrapper.find('[data-test="loader"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="error"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="empty"]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-test="media-card"]')).toHaveLength(0)
   })
 })
