@@ -1,5 +1,5 @@
 <script setup>
-
+import Axios from './components/testAxios.vue'
 import logo from './assets/beer_logo.png'
 </script>
 
@@ -16,8 +16,8 @@ import logo from './assets/beer_logo.png'
     </div>
   </header>
 
-  <main class="main"> 
-    <RouterView /> <!-- enlevé Axios-->
+  <main class="main">
+    <Axios />
   </main>
 
   <footer class="footer">
