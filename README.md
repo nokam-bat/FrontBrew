@@ -22,6 +22,13 @@ Projet réalisé par :
 ## Utilisation de l’IA
 Voici l’utilisation de l’IA pour les différents membres du groupe (et quelle IA a été utilisée).
 ### Julie
+*IA utilisée :* Claude
+- *Git :* Comprendre les commandes que je ne maîtrisais pas encore.
+- *Filtres de recherche :* J'ai demandé de l'aide pour construire les filtres à partir de la documentation de l'API (nom, ville, pays, type) et pour comprendre comment l'URL est créée avec les paramètres.
+- *Affichage des brasseries :* Aide pour structurer l'affichage en liste et la fiche d'une brasserie, que j'ai ensuite intégrés et testés dans le projet.
+- *Tests :* Aide pour écrire les tests avec des réponses d'API simulées.
+- *CSS :* Je n'ai pas fait le CSS moi-même, je l'ai demandé en gardant les couleurs de notre maquette.
+- *Présentation :* Aide pour créer la base des slides.
 ### Noor
 ### Camille
 *IA utilisée :* Copilot
