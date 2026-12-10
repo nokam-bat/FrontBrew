@@ -63,14 +63,3 @@ export async function filterBreweries(filters = {}, perPage = 50) {
   return response.data
 }
 
-// US 09 : même message et même code que les erreurs du sprint 1 (US 06).
-export function toUserError(error) {
-  return {
-    code: error?.response?.status || error?.code || 'UNKNOWN_ERROR',
-    message: error?.response
-      ? 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
-      : error?.request || error?.code === 'ERR_NETWORK'
-        ? 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
-        : 'Une erreur inattendue est survenue.',
-  }
-}

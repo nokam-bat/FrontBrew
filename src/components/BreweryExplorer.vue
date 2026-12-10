@@ -8,8 +8,7 @@ import SearchBar from '../components/SearchBar.vue' // importer le composant de 
 import BreweryFilters from '../components/BreweryFilters.vue'
 import {
     searchBreweries as searchBreweriesApi,
-    filterBreweries as filterBreweriesApi,
-    toUserError
+    filterBreweries as filterBreweriesApi
 } from '../services/breweries.js' //  importation de la fonction qui apelle l'API
 
 const router = useRouter()
@@ -23,15 +22,33 @@ const state = reactive({
 })
 
 // erreurs
+// Notes : Dans la doc de l'API, ils ne disent pas quelles erreurs sont renvoyées quand.
 function formatFallbackError(error) {
+    const status = error.response?.status
+
+    let title = error.name || 'UNKNOWN_ERROR'
+    let message = 'Une erreur inattendue est survenue.'
+
+    // Erreur 422
+    if (status === 422) {
+      title = 'Unprocessable Content'
+      message = 'Au moins un des champs est invalide. Il faut au moins 3 caractères par champs pour effectuer une recherche ou filtrer.'
+    }
+    // Erreur réseau
+    else if (error.code === 'ERR_NETWORK') {
+      title = 'Network Error',
+      message = 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
+    }
+    // Autre erreur
+    else if (error.response) {
+      message = 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
+    }
+
+    // Ce qui peut être utilisé par le composant ErrorMess
     return {
-        code: error.response?.status || error.code || 'UNKNOWN_ERROR',
-        title: error.name || 'UNKNOWN_ERROR',
-        message: error.response
-        ? 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
-        : error.request || error.code === 'ERR_NETWORK'
-            ? 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
-            : 'Une erreur inattendue est survenue.'
+      code: status || error.code || 'UNKNOWN_ERROR',
+      title,
+      message
     }
 }
 
@@ -110,7 +127,7 @@ async function filterBreweries(filters) {
         state.showBreweries = true
         state.hasSearched = true
     } catch (error) {
-        state.error = toUserError(error)
+        state.error = formatFallbackError(error)
         console.error(error)
     } finally {
         state.isLoading = false
