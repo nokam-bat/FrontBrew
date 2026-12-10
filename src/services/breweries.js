@@ -44,7 +44,7 @@ export async function getBreweryById(id) {
 
 // US 09 : filtres de la documentation (by_name, by_city, by_country, by_type).
 // by_name accepte une partie du nom : « alp » trouve « Alpine Beer Company ».
-export async function filterBreweries(filters = {}, perPage = 50) {
+export async function filterBreweries(filters = {}, perPage = 50, page = 1) {
   const url = new URL(BASE_URL)
   const textFilters = { by_name: filters.name, by_city: filters.city, by_country: filters.country }
 
@@ -59,6 +59,7 @@ export async function filterBreweries(filters = {}, perPage = 50) {
   if (![...url.searchParams.keys()].length) return []
 
   url.searchParams.set('per_page', String(perPage))
+  url.searchParams.set('page', String(page))
   const response = await axios.get(url.toString())
   return response.data
 }
