@@ -3,6 +3,7 @@ import { reactive, onMounted} from 'vue'
 import { useRouter} from 'vue-router'
 import axios from 'axios'
 import MediaList from '../components/MediaList.vue'
+import ErrorMess from './ErrorMess.vue'
 import SearchBar from '../components/SearchBar.vue' // importer le composant de barre de recherche
 import BreweryFilters from '../components/BreweryFilters.vue'
 import {
@@ -25,6 +26,7 @@ const state = reactive({
 function formatFallbackError(error) {
     return {
         code: error.response?.status || error.code || 'UNKNOWN_ERROR',
+        title: error.name || 'UNKNOWN_ERROR',
         message: error.response
         ? 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
         : error.request || error.code === 'ERR_NETWORK'
@@ -163,9 +165,8 @@ onMounted(() => {
 
 
     <!-- US 06 : expliquer l'échec avec un message d'erreur et un code. -->
-    <div v-if="state.error && !state.isLoading" class="error" role="alert" data-test="error">
-      <p> {{  state.error.message }}</p>
-      <p>Code : {{  state.error.code }}</p>
+    <div v-if="state.error && !state.isLoading" role="alert" data-test="error">
+      <ErrorMess :code="state.error.code" :title="state.error.title" :message="state.error.message"/>
     </div>
     
     <!-- Affichage des brasseries (US 05 : MediaList + MediaCard) -->
@@ -273,23 +274,7 @@ onMounted(() => {
   margin-top: 32px;
   color: var(--muted);
 }
-.error {
-  max-width: 620px;
-  margin: 24px auto 0;
-  padding: 14px 16px;
-  background: rgba(60, 18, 10, 0.9);
-  border: 1px solid rgba(242, 163, 149, 0.4);
-  border-left-width: 4px;
-  border-radius: 10px;
-}
-.error p {
-  margin: 0;
-}
-.error p + p {
-  margin-top: 4px;
-  font-size: 14px;
-  color: var(--muted);
-}
+
 @media (max-width: 600px) {
   .hero {
     padding: 40px 0 28px;
