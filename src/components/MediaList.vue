@@ -1,6 +1,7 @@
 <script setup>
 // US 05 – Conteneur : affiche une MediaCard par brasserie reçue de l'API
 import MediaCard from './MediaCard.vue'
+import ErrorMess from './ErrorMess.vue';
 
 defineProps({
   // Tableau de brasseries tel que renvoyé par l'API Open Brewery DB
@@ -29,12 +30,8 @@ const emit = defineEmits(['details'])
       </ul>
     </template>
 
-    <div v-else-if="hasSearched" class="media-list__empty" data-test="empty">
-      <h2>404 - Not found</h2>
-      <p>
-        Aucun élément correspondant à votre recherche n'a été trouvé.<br />
-        Essayez une autre recherche.
-      </p>
+    <div v-else-if="hasSearched">
+      <ErrorMess :code="404" title="Not Found" message="Aucun élément correspondant à votre recherche n'a été trouvé. Essayez une autre recherche."/>
     </div>
   </section>
 </template>
@@ -57,12 +54,5 @@ const emit = defineEmits(['details'])
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.media-list__empty {
-  margin-top: 48px;
-  text-align: center;
-}
-.media-list__empty p {
-  color: var(--muted);
 }
 </style>
