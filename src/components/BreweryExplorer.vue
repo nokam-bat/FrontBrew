@@ -2,13 +2,13 @@
 import { reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
-import MediaList from './MediaList.vue'
-import SearchBar from './SearchBar.vue' // importer le composant de barre de recherche
-import BreweryFilters from './BreweryFilters.vue'
+import MediaList from '../components/MediaList.vue'
+import ErrorMess from './ErrorMess.vue'
+import SearchBar from '../components/SearchBar.vue' // importer le composant de barre de recherche
+import BreweryFilters from '../components/BreweryFilters.vue'
 import {
-  searchBreweries as searchBreweriesApi,
-  filterBreweries as filterBreweriesApi,
-  toUserError
+    searchBreweries as searchBreweriesApi,
+    filterBreweries as filterBreweriesApi
 } from '../services/breweries.js' //  importation de la fonction qui apelle l'API
 import PaginationBar from './PaginationBar.vue' // appelle la pagination
 
@@ -32,14 +32,33 @@ function goToPage(newPage) {
 }
 
 // erreurs
+// Notes : Dans la doc de l'API, ils ne disent pas quelles erreurs sont renvoyées quand.
 function formatFallbackError(error) {
-  return {
-    code: error.response?.status || error.code || 'UNKNOWN_ERROR',
-    message: error.response
-      ? 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
-      : error.request || error.code === 'ERR_NETWORK'
-        ? 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
-        : 'Une erreur inattendue est survenue.'
+    const status = error.response?.status
+
+    let title = error.name || 'UNKNOWN_ERROR'
+    let message = 'Une erreur inattendue est survenue.'
+
+    // Erreur 422
+    if (status === 422) {
+      title = 'Unprocessable Content'
+      message = 'Au moins un des champs est invalide. Il faut au moins 3 caractères par champs pour effectuer une recherche ou filtrer.'
+    }
+    // Erreur réseau
+    else if (error.code === 'ERR_NETWORK') {
+      title = 'Network Error',
+      message = 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
+    }
+    // Autre erreur
+    else if (error.response) {
+      message = 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
+    }
+
+    // Ce qui peut être utilisé par le composant ErrorMess
+    return {
+      code: status || error.code || 'UNKNOWN_ERROR',
+      title,
+      message
   }
 }
 
@@ -209,9 +228,8 @@ onMounted(() => {
 
 
       <!-- US 06 : expliquer l'échec avec un message d'erreur et un code. -->
-      <div v-if="state.error && !state.isLoading" class="error" role="alert" data-test="error">
-        <p> {{ state.error.message }}</p>
-        <p>Code : {{ state.error.code }}</p>
+      <div v-if="state.error && !state.isLoading" role="alert" data-test="error">
+        <ErrorMess :code="state.error.code" :title="state.error.title" :message="state.error.message"/>
       </div>
 
       <!-- Affichage des brasseries (US 05 : MediaList + MediaCard) -->
@@ -328,26 +346,6 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   margin-top: 32px;
-  color: var(--muted);
-}
-
-.error {
-  max-width: 620px;
-  margin: 24px auto 0;
-  padding: 14px 16px;
-  background: rgba(60, 18, 10, 0.9);
-  border: 1px solid rgba(242, 163, 149, 0.4);
-  border-left-width: 4px;
-  border-radius: 10px;
-}
-
-.error p {
-  margin: 0;
-}
-
-.error p+p {
-  margin-top: 4px;
-  font-size: 14px;
   color: var(--muted);
 }
 
