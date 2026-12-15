@@ -1,3 +1,4 @@
+<!-- Composant du message d'erreur -->
 <script setup>
 // Récupère un code d'erreur, un titre et un message du parent, le template l'affiche avec l'image du nain (fait maison)
 defineProps({

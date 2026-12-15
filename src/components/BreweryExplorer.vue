@@ -66,7 +66,7 @@ async function showAllBreweries() {
         state.showBreweries = true
     } catch (error) {
         state.error = formatFallbackError(error)
-        console.error(error) // Ligne existante pour le diagnostic.    
+        // console.error(error) // Ligne existante pour le diagnostic.    
     } finally {
         state.isLoading = false
     }
@@ -92,7 +92,7 @@ async function searchBreweries(term) {
         state.hasSearched = true
     } catch (error) {
         state.error = formatFallbackError(error)
-        console.error(error)
+        // console.error(error)
     } finally {
         state.isLoading = false
     }
@@ -111,7 +111,7 @@ async function getRandomBrewery() {
         state.showBreweries = true
     } catch (error) {
         state.error = formatFallbackError(error)
-        console.error(error)
+        // console.error(error)
     } finally {
         state.isLoading = false
     }
@@ -128,7 +128,7 @@ async function filterBreweries(filters) {
         state.hasSearched = true
     } catch (error) {
         state.error = formatFallbackError(error)
-        console.error(error)
+        // console.error(error)
     } finally {
         state.isLoading = false
     }
