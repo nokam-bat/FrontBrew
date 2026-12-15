@@ -42,22 +42,36 @@ export async function getBreweryById(id) {
   return response.data // L'objet brasserie, pas la réponse Axios complète.
 }
 
-// US 09 : filtres de la documentation (by_name, by_city, by_country, by_type).
-// by_name accepte une partie du nom : « alp » trouve « Alpine Beer Company ».
-export async function filterBreweries(filters = {}, perPage = 50, page = 1) {
-  const url = new URL(BASE_URL)
-  const textFilters = { by_name: filters.name, by_city: filters.city, by_country: filters.country }
+export function buildFilterParams(filters = {}) {
+  const params = new URLSearchParams()
+  const textFilters = {
+    by_name: filters.name,
+    by_city: filters.city,
+    by_country: filters.country,
+  }
 
   for (const [param, value] of Object.entries(textFilters)) {
     const term = typeof value === 'string' ? value.trim() : ''
-    // La doc conseille des underscores à la place des espaces.
-    if (term) url.searchParams.set(param, term.replace(/\s+/g, '_'))
+    if (term) params.set(param, term.replace(/\s+/g, '_'))
   }
-  if (BREWERY_TYPES.includes(filters.type)) url.searchParams.set('by_type', filters.type)
+  if (BREWERY_TYPES.includes(filters.type)) {
+    params.set('by_type', filters.type)
+  }
+
+  return params
+}
+
+
+// US 09 : filtres de la documentation (by_name, by_city, by_country, by_type).
+// by_name accepte une partie du nom : « alp » trouve « Alpine Beer Company ».
+export async function filterBreweries(filters = {}, perPage = 50, page = 1) {
+  const params = buildFilterParams(filters)
 
   // Aucun filtre rempli : on n'appelle pas l'API.
-  if (![...url.searchParams.keys()].length) return []
+  if (![...params.keys()].length) return []
 
+  const url = new URL(BASE_URL)
+  url.search = params.toString()
   url.searchParams.set('per_page', String(perPage))
   url.searchParams.set('page', String(page))
   const response = await axios.get(url.toString())
