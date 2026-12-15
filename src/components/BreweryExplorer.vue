@@ -7,8 +7,9 @@ import ErrorMess from './ErrorMess.vue'
 import SearchBar from '../components/SearchBar.vue' // importer le composant de barre de recherche
 import BreweryFilters from '../components/BreweryFilters.vue'
 import {
-    searchBreweries as searchBreweriesApi,
-    filterBreweries as filterBreweriesApi
+  searchBreweries as searchBreweriesApi,
+  filterBreweries as filterBreweriesApi,
+  buildFilterParams
 } from '../services/breweries.js' //  importation de la fonction qui apelle l'API
 import PaginationBar from './PaginationBar.vue' // appelle la pagination
 
@@ -16,49 +17,64 @@ const router = useRouter()
 
 const state = reactive({
   breweries: [],
+  allSearchResults: [],
   showBreweries: true,
   error: null,
   isLoading: false,
   hasSearched: false,
   page: 1, // page actuelle
   perPage: 21, // nombre de brasseries par page
+  totalPages: null,
   activeFilters: null, // mémorise les filtres actuellement appliqués pour les conserver lorsqu'on change de page
-  isPaginated: true // indique si la pagination est active
+  isPaginated: true, // indique si la pagination est active
+  totalCount: null
 })
+
+// pagination côté client
+function sliceSearchPage(page) {
+  const start = (page - 1) * state.perPage
+  const end = start + state.perPage
+  state.breweries = state.allSearchResults.slice(start, end)
+  state.page = page
+}
 
 // change de page en conservant les filtres actifs
 function goToPage(newPage) {
+  if (state.allSearchResults.length > 0) {
+    sliceSearchPage(newPage)
+    return
+  }
   return loadBreweries(newPage, state.activeFilters)
 }
 
 // erreurs
 // Notes : Dans la doc de l'API, ils ne disent pas quelles erreurs sont renvoyées quand.
 function formatFallbackError(error) {
-    const status = error.response?.status
+  const status = error.response?.status
 
-    let title = error.name || 'UNKNOWN_ERROR'
-    let message = 'Une erreur inattendue est survenue.'
+  let title = error.name || 'UNKNOWN_ERROR'
+  let message = 'Une erreur inattendue est survenue.'
 
-    // Erreur 422
-    if (status === 422) {
-      title = 'Unprocessable Content'
-      message = 'Au moins un des champs est invalide. Il faut au moins 3 caractères par champs pour effectuer une recherche ou filtrer.'
-    }
-    // Erreur réseau
-    else if (error.code === 'ERR_NETWORK') {
-      title = 'Network Error',
+  // Erreur 422
+  if (status === 422) {
+    title = 'Unprocessable Content'
+    message = 'Au moins un des champs est invalide. Il faut au moins 3 caractères par champs pour effectuer une recherche ou filtrer.'
+  }
+  // Erreur réseau
+  else if (error.code === 'ERR_NETWORK') {
+    title = 'Network Error',
       message = 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
-    }
-    // Autre erreur
-    else if (error.response) {
-      message = 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
-    }
+  }
+  // Autre erreur
+  else if (error.response) {
+    message = 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
+  }
 
-    // Ce qui peut être utilisé par le composant ErrorMess
-    return {
-      code: status || error.code || 'UNKNOWN_ERROR',
-      title,
-      message
+  // Ce qui peut être utilisé par le composant ErrorMess
+  return {
+    code: status || error.code || 'UNKNOWN_ERROR',
+    title,
+    message
   }
 }
 
@@ -69,27 +85,52 @@ async function loadBreweries(page, filters) {
   state.isLoading = true
 
   try {
-    // réinitialise les erreurs précédentes (si y'en a eu)
+    // réinitialise les erreurs précédentes (si y'en a eu) et l'éventuelle recherche précédente
     state.error = null
+    state.allSearchResults = []
+    state.totalPages = null
+    state.totalCount = null
 
     if (filters) {
       // Récupérer les brasseries avec les filtres actifs et la pagination
-      // le nombre de brasseries par page et la page demandée.
       state.breweries = await filterBreweriesApi(
         filters,
         state.perPage,
         page
       )
+      // Récupérer le total correspondant aux mêmes filtres
+      const metaParams = buildFilterParams(filters)
+      if ([...metaParams.keys()].length) {
+        const metaRes = await axios.get(
+          `https://api.openbrewerydb.org/v1/breweries/meta?${metaParams.toString()}`
+        )
+        const total = Number(metaRes.data.total)
+        if (!Number.isNaN(total)) {
+          state.totalCount = total
+          state.totalPages = Math.max(1, Math.ceil(total / state.perPage))
+        }
+      } else {
+        state.totalCount = 0
+        state.totalPages = 1
+      }
     } else {
       // si aucun filtre n'est appliqué on récupère toutes les brasseries de la page demandée
-      const response = await axios.get(
-        `https://api.openbrewerydb.org/v1/breweries?page=${page}&per_page=${state.perPage}`
-      )
+      const [response, metaRes] = await Promise.all([
+        axios.get(
+          `https://api.openbrewerydb.org/v1/breweries?page=${page}&per_page=${state.perPage}`
+        ),
+        axios.get('https://api.openbrewerydb.org/v1/breweries/meta')
+      ])
 
-      // stock le tableau de brasseries renvoyées par l'API
+      // stocke le tableau de brasseries renvoyées par l'API
       state.breweries = response.data
-    }
 
+      const total = Number(metaRes.data.total)
+      if (!Number.isNaN(total)) {
+        state.totalCount = total
+        state.totalPages = Math.max(1, Math.ceil(total / state.perPage))
+      }
+    }
     // mets à jour le numéro de la page actuelle
     state.page = page
     // conserve une copie des filtres pour les prochains changement de page
@@ -97,20 +138,21 @@ async function loadBreweries(page, filters) {
     state.activeFilters = filters ? { ...filters } : null
     // affiche les résultats
     state.showBreweries = true
-    // insique si une requerche par filtres a été effectuée
+    // indique si une recherche par filtres a été effectuée
     state.hasSearched = filters !== null
     // active la barre de pagination
     state.isPaginated = true
 
   } catch (error) {
     // transforme l'erreur API en message compréhensible
-    state.error = toUserError(error)
+    state.error = formatFallbackError(error)
     console.error(error)
   } finally {
     // termine le chargement, que la requête ait réussi ou échoué
     state.isLoading = false
   }
 }
+
 
 // Récupérer toutes les brasseries
 function showAllBreweries() {
@@ -131,14 +173,18 @@ async function searchBreweries(term) {
   state.isLoading = true
   try {
     state.error = null
+    const results = await searchBreweriesApi(term.trim())
+    state.allSearchResults = results
+    state.totalPages = results.length > 0
+      ? Math.ceil(results.length / state.perPage)
+      : 1
+    sliceSearchPage(1)
     // le service renvoie directement le tableau.
-    state.breweries = await searchBreweriesApi(term)
     state.showBreweries = true
+    state.totalCount = results.length
     state.hasSearched = true
-    // Réinitialise la pagination et les filtres actifs.
-    state.page = 1
     state.activeFilters = null
-    state.isPaginated = false
+    state.isPaginated = true
   } catch (error) {
     state.error = formatFallbackError(error)
     console.error(error)
@@ -157,6 +203,9 @@ async function getRandomBrewery() {
       'https://api.openbrewerydb.org/v1/breweries/random'
     )
     state.breweries = response.data
+    state.allSearchResults = []
+    state.totalPages = null
+    state.totalCount = null
     state.showBreweries = true
     // Désactive la pagination pour une brasserie aléatoire.
     state.page = 1
@@ -229,18 +278,17 @@ onMounted(() => {
 
       <!-- US 06 : expliquer l'échec avec un message d'erreur et un code. -->
       <div v-if="state.error && !state.isLoading" role="alert" data-test="error">
-        <ErrorMess :code="state.error.code" :title="state.error.title" :message="state.error.message"/>
+        <ErrorMess :code="state.error.code" :title="state.error.title" :message="state.error.message" />
       </div>
-
       <!-- Affichage des brasseries (US 05 : MediaList + MediaCard) -->
       <MediaList v-if="state.showBreweries && !state.error && !state.isLoading" :items="state.breweries"
-        :has-searched="state.hasSearched" @details="goToBreweryDetails" />
+        :has-searched="state.hasSearched" :total-count="state.totalCount" @details="goToBreweryDetails" />
 
       <!-- Barre de pagination -->
       <PaginationBar
-        v-if="state.isPaginated && state.showBreweries && !state.error && !state.isLoading && (state.breweries.length > 0 || state.page > 1)" 
-        :page="state.page" :has-more="state.breweries.length === state.perPage" :disabled="state.isLoading"
-        @change-page="goToPage" />
+        v-if="state.isPaginated && state.showBreweries && !state.error && !state.isLoading && (state.breweries.length > 0 || state.page > 1)"
+        :page="state.page" :total-pages="state.totalPages" :has-more="state.breweries.length === state.perPage"
+        :disabled="state.isLoading" @change-page="goToPage" />
     </section>
 
   </div>
