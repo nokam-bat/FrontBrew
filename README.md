@@ -18,6 +18,11 @@ Projet réalisé par :
 - Julie
 - Camille
 
+## Qui à fait quoi ?
+
+- Noor : Pagination, Retour en arrière et Historique
+- Camille : Détails et erreurs
+- Julie : Recherches et filtres
 
 ## Utilisation de l’IA
 Voici l’utilisation de l’IA pour les différents membres du groupe (et quelle IA a été utilisée).
@@ -278,9 +283,51 @@ Les fichiers `package.json` et `package-lock.json` doivent en revanche être con
 
 ## Organisation du projet
 
-L'organisation des dossiers et des fichiers sera définie progressivement au fur et à mesure du développement.
+```
+FrontBrew/
+├── README.md
+├── .gitignore
+├── index.html
+├── package-lock.json
+├── package.json
+├── vite.config.js
+└── src/
+    ├── assets/
+    │   ├── bar-bg.jpg
+    │   ├── beer_logo.png
+    │   └── nainbrew.png
+    ├── components/
+    │   ├── _tests_/
+    │   │   ├── BreweryDetail.test.js
+    │   │   ├── BreweryDetailView.test.js
+    │   │   ├── BreweryExplorer.test.js
+    │   │   ├── BreweryFilters.test.js
+    │   │   ├── MediaCard.test.js
+    │   │   ├── MediaList.test.js
+    │   │   ├── PaginationBar.test.js
+    │   │   ├── SearchBar.test.js
+    │   │   └── breweries.test.js
+    │   ├── BreweryDetail.vue
+    │   ├── BreweryExplorer.vue
+    │   ├── BreweryFilters.vue
+    │   ├── ErrorMess.vue
+    │   ├── MediaCard.vue
+    │   ├── MediaList.vue
+    │   └── SearchBar.vue
+    ├── router/
+    │   └── index.js
+    ├── services/
+    │   └── breweries.js
+    ├── views/
+    │   ├── BreweryDetailView.vue
+    │   └── HomeView.vue
+    ├── App.vue
+    ├── main.js
+    └── style.css
+```
 
-Cette section sera complétée lorsque la structure du projet aura été créée et validée par l'équipe.
+## Model C4 généré par gitdiagram.com
+[![Architecture diagram of nokam-bat/frontbrew](https://gitdiagram.com/nokam-bat/frontbrew/diagram.png)](https://gitdiagram.com/nokam-bat/frontbrew?utm_source=readme&utm_medium=picture)
 
 ## Travail collaboratif
 
