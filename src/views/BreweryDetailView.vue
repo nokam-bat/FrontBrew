@@ -2,7 +2,7 @@
 import { reactive, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BreweryDetail from '../components/BreweryDetail.vue'
-import { getBreweryById, toUserError } from '../services/breweries.js'
+import { getBreweryById } from '../services/breweries.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -21,8 +21,8 @@ async function fetchBrewery(id) {
   try {
     state.brewery = await getBreweryById(id)
   } catch (err) {
-    state.error = toUserError(err)
-    console.error(err)
+    state.error = err
+    // console.error(err) // utile pour le débuggage
   } finally {
     state.isLoading = false
   }
