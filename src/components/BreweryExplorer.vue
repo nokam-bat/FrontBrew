@@ -1,8 +1,8 @@
-<!-- ==========================================================================
-     Fichier : src/components/BreweryExplorer.vue
-     Rôle    : Orchestre la recherche, les filtres, la pagination et
-               l’affichage de la liste des brasseries.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/BreweryExplorer.vue
+  Rôle    : Orchestre la recherche, les filtres, la pagination et l’affichage de la liste des
+            brasseries.
+-->
 
 <script setup>
 import { reactive, onMounted } from 'vue'
@@ -22,6 +22,8 @@ import PaginationBar from './PaginationBar.vue'
 
 const router = useRouter()
 
+// La liste contient la page visible ; allSearchResults conserve les résultats
+// de la recherche textuelle pour changer de page sans nouvelle requête.
 const state = reactive({
   breweries: [],
   allSearchResults: [],
@@ -31,13 +33,14 @@ const state = reactive({
   hasSearched: false,
   page: 1,
   perPage: 21,
+  // null indique que le total est inconnu ; PaginationBar utilise alors hasMore.
   totalPages: null,
   activeFilters: null,
   isPaginated: true,
   totalCount: null,
 })
 
-//  La recherche renvoie tous les résultats ; les pages sont découpées côté client.
+// Découpe les résultats déjà reçus en pages de perPage éléments.
 function sliceSearchPage(page) {
   const start = (page - 1) * state.perPage
   const end = start + state.perPage
@@ -55,7 +58,7 @@ function goToPage(newPage) {
   return loadBreweries(newPage, state.activeFilters)
 }
 
-// Convertit une erreur API/technique ou HTTP en informations affichables
+// Complète le message du service avec le titre attendu par ErrorMess.
 function formatFallbackError(error) {
   const { code, message } = toUserError(error)
   const title = code === 'ERR_NETWORK'
@@ -70,8 +73,10 @@ function formatFallbackError(error) {
   }
 }
 
-// Charge une page de brasseries (filtrée ou complète) et calcule le nombre de pages via /meta
+// Charge une page depuis l’API et utilise /meta pour obtenir le total.
+// filters vaut null pour la liste complète ; sinon, les deux requêtes utilisent les mêmes filtres.
 async function loadBreweries(page, filters) {
+  // Évite de lancer une autre action tant que le chargement est en cours.
   if (state.isLoading) return
   state.isLoading = true
 
@@ -83,7 +88,7 @@ async function loadBreweries(page, filters) {
 
     if (filters) {
 
-      // Récupère le total correspondant aux filtres pour calculer totalPages
+      // Le total filtré permet de calculer les pages au-delà des résultats reçus.
       state.breweries = await filterBreweriesApi(filters, state.perPage, page)
       const metaParams = buildFilterParams(filters)
       if ([...metaParams.keys()].length) {
@@ -101,7 +106,7 @@ async function loadBreweries(page, filters) {
         state.totalPages = 1
       }
     } else {
-      // // Requêtes parallèles pour charger la page courante et le total global de brasseries
+      // Charge en parallèle la page courante et le total global.
       const [response, metaRes] = await Promise.all([
         axios.get(
           `https://api.openbrewerydb.org/v1/breweries?page=${page}&per_page=${state.perPage}`,
@@ -142,8 +147,7 @@ function hideBreweries() {
   state.showBreweries = false
 }
 
-// Lance une recherche textuelle et prépare la pagination côté client
-// (Recherche les brasseries correspondant au terme saisi)
+// Conserve les résultats de la recherche textuelle et affiche leur première page.
 async function searchBreweries(term) {
   if (typeof term !== 'string' || !term.trim()) return
   if (state.isLoading) return
@@ -197,7 +201,7 @@ async function getRandomBrewery() {
   }
 }
 
-// Applique les filtres et revient à la première page Applique les filtres (ou repasse en liste complète si aucun filtre n’est actif)
+// Repart de la première page ; un objet vide rétablit la liste complète.
 function filterBreweries(filters) {
   return loadBreweries(1, Object.keys(filters).length ? filters : null)
 }
@@ -264,6 +268,7 @@ onMounted(() => {
         @details="goToBreweryDetails"
       />
 
+      <!-- Si le total est inconnu, une page pleine laisse proposer la suivante. -->
       <PaginationBar
         v-if="
           state.isPaginated &&

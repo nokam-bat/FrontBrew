@@ -1,10 +1,9 @@
-<!-- ==========================================================================
-     Fichier : src/components/ErrorMess.vue
-     Rôle    : Affiche un message d’erreur accompagné de la mascotte.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/ErrorMess.vue
+  Rôle    : Affiche un message d’erreur accompagné de la mascotte.
+-->
 
 <script setup>
-// Récupère un code d'erreur, un titre et un message du parent, le template l'affiche avec l'image du nain (fait maison)
 defineProps({
   code: { type: [Number, String], required: true },
   title: { type: String, required: true },

@@ -10,6 +10,16 @@ Après quelques tests effectués par le groupe de David et Aleksander, certains 
 
 Ce projet est réalisé en équipe et s'inscrit dans le cadre d'un travail de développement front-end. Il permet de mettre en pratique Vue.js, la gestion des dépendances, les requêtes HTTP et le travail collaboratif avec Git.
 
+## Fonctionnalités
+
+- Recherche textuelle de brasseries.
+- Filtres par nom, ville, pays et type.
+- Liste paginée, avec 21 brasseries par page.
+- Affichage d’une brasserie aléatoire.
+- Fiche détaillée : adresse, téléphone, site web et carte lorsque les données sont disponibles.
+- Indicateur de chargement et messages d’erreur.
+- Navigation entre la liste et les fiches des brasseries.
+
 ## Équipe
 
 Projet réalisé par :
@@ -18,9 +28,9 @@ Projet réalisé par :
 - Julie
 - Camille
 
-## Qui à fait quoi ?
+## Qui a fait quoi ?
 
-- Noor : Pagination, Retour en arrière et Historique
+- Noor : Pagination, retour à la liste, navigation et historique du navigateur
 - Camille : Détails et erreurs
 - Julie : Recherches et filtres
 
@@ -35,6 +45,14 @@ Voici l’utilisation de l’IA pour les différents membres du groupe (et quell
 - *CSS :* Je n'ai pas fait le CSS moi-même, je l'ai demandé en gardant les couleurs de notre maquette.
 - *Présentation :* Aide pour créer la base des slides.
 ### Noor
+*IA utilisées :* ChatGPT et Gemini
+J’ai utilisé ChatGPT et Gemini tout au long du projet pour comprendre les technologies, obtenir des propositions de code et de tests, et m’aider lorsque je rencontrais des difficultés.
+- *Compréhension et guides :* J’ai demandé à ChatGPT de créer des guides HTML avec des étapes et des exemples de code pour avancer dans l’ordre en essayant de comprendre ce que je faisais. J’ai aussi utilisé Gemini pour poser des questions sur Vue.js, les composants, Vite, Vue Router et le fonctionnement de l’API Open Brewery DB.
+- *Développement :* J’ai demandé de l’aide pour construire et comprendre certaines parties du code, notamment les appels API, la navigation et la pagination. Les guides de ChatGPT abordaient aussi la recherche, le chargement et les erreurs.
+- *Tests et correction d’erreurs :* J’ai utilisé les deux IA pour m’aider à écrire et comprendre des tests, notamment ceux de la pagination avec Gemini, ainsi que pour analyser des erreurs de lancement avec Vite et des problèmes d’affichage CSS.
+- *Organisation dans iceScrum :* J’ai demandé de l’aide pour utiliser iceScrum, rédiger les user stories et les découper en tâches. Les propositions n’étaient pas toujours adaptées aux besoins du projet et ont nécessité des révisions.
+- *Commentaires :* J’ai utilisé ChatGPT pour harmoniser les en-têtes et les commentaires des fichiers, afin de rendre le code plus facile à comprendre sans surcharger sa lecture.
+Ces aides ont accompagné les différentes étapes du projet. Le code ayant beaucoup évolué, certains guides et exemples conservés dans mes notes ne correspondent plus à la version finale.
 ### Camille
 *IA utilisée :* Copilot
 - *Erreurs :* Comprendre les erreurs que je ne connaissais pas et les pistes possibles de problèmes afin de pouvoir les corriger rapidement.
@@ -129,7 +147,20 @@ http://localhost:5173/
 | `npm run dev` | Démarrer le serveur de développement |
 | `npm run build` | Compiler le projet pour la production |
 | `npm run preview` | Prévisualiser la version compilée |
+| `npm test` | Exécuter les tests automatisés |
 | `npm list vue vite @vitejs/plugin-vue vue-router pinia axios` | Vérifier les versions des dépendances |
+
+## Tests
+
+Les tests automatisés utilisent **Vitest**, **Vue Test Utils** et **jsdom**. Ils vérifient les composants, les appels API simulés, la pagination, la navigation et la gestion des erreurs. Les requêtes sont simulées pour tester les comportements sans dépendre du serveur réel.
+
+Pour exécuter les tests :
+
+```bash
+npm test
+```
+
+Lors de la vérification du 17 décembre 2026, les **65 tests répartis dans 10 fichiers** passaient. La compilation avec `npm run build` réussissait également.
 
 ## API utilisée
 
@@ -146,10 +177,9 @@ L'API pourra notamment être utilisée pour récupérer des informations telles 
 - Sa ville et son pays.
 - Ses coordonnées géographiques, lorsqu'elles sont disponibles.
 
-## Structure du projet
-L'organisation générale du projet repose sur la structure suivante:
+## Limites actuelles
 
-à remplir au fur et à mesure
+Certaines informations des brasseries peuvent être absentes des données renvoyées par l’API, notamment le téléphone, le site web ou les coordonnées géographiques. Les liens vers les sites des brasseries proviennent également de l’API ; leur présence ne garantit pas leur fiabilité. Le bouton « Retour à la liste » recharge actuellement la première page et ne restaure pas la recherche précédente.
 
 ## Initialisation et configuration du projet
 
@@ -297,11 +327,12 @@ FrontBrew/
     │   ├── beer_logo.png
     │   └── nainbrew.png
     ├── components/
-    │   ├── _tests_/
+    │   ├── __tests__/
     │   │   ├── BreweryDetail.test.js
     │   │   ├── BreweryDetailView.test.js
     │   │   ├── BreweryExplorer.test.js
     │   │   ├── BreweryFilters.test.js
+    │   │   ├── ErrorMess.test.js
     │   │   ├── MediaCard.test.js
     │   │   ├── MediaList.test.js
     │   │   ├── PaginationBar.test.js
@@ -313,6 +344,7 @@ FrontBrew/
     │   ├── ErrorMess.vue
     │   ├── MediaCard.vue
     │   ├── MediaList.vue
+    │   ├── PaginationBar.vue
     │   └── SearchBar.vue
     ├── router/
     │   └── index.js

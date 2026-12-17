@@ -1,6 +1,6 @@
-/**
- * @file src/components/_tests_/BreweryDetailViews.test.js
- * @description Vérifie le chargement, les erreurs et la navigation de la fiche.
+/*
+ * Fichier : src/components/__tests__/BreweryDetailView.test.js
+ * Rôle    : Vérifie le chargement, les erreurs et la navigation de la fiche.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

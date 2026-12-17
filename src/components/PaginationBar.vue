@@ -1,12 +1,11 @@
-<!-- ==========================================================================
-     Fichier : src/components/PaginationBar.vue
-     Rôle    : Affiche la pagination et transmet au parent la page sélectionnée.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/PaginationBar.vue
+  Rôle    : Affiche la pagination et transmet au parent la page sélectionnée.
+-->
 
 <script setup>
 import { computed } from 'vue'
 
-// Reçoit la page actuelle, les limites de pagination et l’état de chargement
 const props = defineProps({
   page: {
     type: Number,
@@ -29,10 +28,9 @@ const props = defineProps({
 // Signale au parent le numéro de la page demandée
 const emit = defineEmits(['change-page'])
 
-// Indique si la page actuelle est la première
 const isFirstPage = computed(() => props.page <= 1)
 
-// Détermine si la page actuelle est la dernière
+// Le total connu fixe la dernière page ; sinon, hasMore indique s’il faut continuer.
 const isLastPage = computed(() => {
   if (props.totalPages !== null) {
     return props.page >= props.totalPages
@@ -41,7 +39,7 @@ const isLastPage = computed(() => {
   return !props.hasMore
 })
 
-// Demande au parent d’afficher la page indiquée
+// Transmet une page différente, dans les limites connues, hors chargement.
 function goTo(targetPage) {
   if (props.disabled) return
   if (targetPage < 1) return

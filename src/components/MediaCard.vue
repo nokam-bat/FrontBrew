@@ -1,11 +1,10 @@
-<!-- ==========================================================================
-     Fichier : src/components/MediaCard.vue
-     Rôle    : Affiche les informations principales d’une brasserie et permet
-               d’ouvrir sa fiche détaillée.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/MediaCard.vue
+  Rôle    : Affiche les informations principales d’une brasserie et permet d’ouvrir sa fiche
+            détaillée.
+-->
 
 <script setup>
-// Affiche une brasserie dans une carte réutilisable
 import { computed } from 'vue'
 
 const props = defineProps({

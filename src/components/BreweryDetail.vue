@@ -1,8 +1,8 @@
-<!-- ==========================================================================
-     Fichier : src/components/BreweryDetail.vue
-     Rôle    : Affiche les informations détaillées d’une brasserie (adresse,
-               téléphone, site web et carte Google Maps intégrée).
-     ========================================================================== -->
+<!--
+  Fichier : src/components/BreweryDetail.vue
+  Rôle    : Affiche les informations détaillées d’une brasserie (adresse, téléphone, site web
+            et carte Google Maps intégrée).
+-->
 
 <script setup>
 import { computed } from 'vue'
@@ -13,10 +13,10 @@ const props = defineProps({
 
 const emit = defineEmits(['back'])
 
-// Assemble l’adresse (les lignes d'adresses) en ignorant les champs absents ou vides
+// Assemble les lignes de l’adresse en omettant les informations absentes.
 const addressLines = computed(() => {
   const brewery = props.brewery
-  // Prend address_1 en priorité, avec repli sur street si l’API renvoie ce champ
+  // Utilise street seulement si address_1 vaut null ou undefined.
   const street = [
     brewery.address_1 ?? brewery.street,
     brewery.address_2,
@@ -34,7 +34,7 @@ const websiteUrl = computed(() => {
   return typeof url === 'string' && /^https?:\/\//i.test(url) ? url : ''
 })
 
-// Formate l’URL pour un affichage plus lisible dans le lien
+// Raccourcit le texte du lien ; sa destination conserve l’URL complète.
 const websiteLabel = computed(() =>
   websiteUrl.value.replace(/^https?:\/\//i, '').replace(/\/$/, ''),
 )

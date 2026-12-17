@@ -1,10 +1,9 @@
-/**
- * @file src/components/_tests_/BreweryFilters.test.js
- * @description Vérifie les filtres, les appels au service et leur intégration
- *              dans BreweryExplorer.
+/*
+ * Fichier : src/components/__tests__/BreweryFilters.test.js
+ * Rôle    : Vérifie les filtres, le chargement par identifiant, les erreurs du service et
+ *           l’intégration du formulaire.
  */
 
-// Tests des filtres selon la documentation de l’API
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import axios from 'axios'
@@ -24,7 +23,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn() }),
 }))
 
-describe('US 09 — service', () => {
+describe('Service des brasseries — filtres, identifiants et erreurs', () => {
   it('recherche avec une partie du nom (by_name)', async () => {
     axios.get.mockResolvedValueOnce({
       data: [{ id: '1', name: 'Alpine Beer Company' }],
@@ -56,7 +55,7 @@ describe('US 09 — service', () => {
     expect(url.searchParams.get('per_page')).toBe('50')
   })
 
-  it('ignore un type absent de la documentation', async () => {
+  it('ignore un type absent de la liste des types acceptés', async () => {
     axios.get.mockResolvedValueOnce({ data: [] })
 
     await filterBreweries({ name: 'alp', type: 'inconnu' })
@@ -99,7 +98,7 @@ describe('US 09 — service', () => {
   })
 })
 
-describe('US 09 — BreweryFilters.vue', () => {
+describe('BreweryFilters.vue — saisie et validation des filtres', () => {
   it('émet les filtres renseignés sans espaces superflus', async () => {
     const wrapper = mount(BreweryFilters)
 
@@ -124,7 +123,7 @@ describe('US 09 — BreweryFilters.vue', () => {
     )
   })
 
-  it('propose les types de brasserie de la documentation', () => {
+  it('propose les types de brasserie attendus', () => {
     const wrapper = mount(BreweryFilters)
     const values = wrapper.findAll('option').map((option) => option.attributes('value'))
 
@@ -142,7 +141,7 @@ describe('US 09 — BreweryFilters.vue', () => {
   })
 })
 
-describe('US 09 — filtres dans BreweryExplorer.vue', () => {
+describe('BreweryExplorer.vue — intégration des filtres', () => {
   let wrapper
 
   beforeEach(async () => {

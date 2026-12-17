@@ -1,6 +1,6 @@
-/**
- * @file src/components/_tests_/PaginationBar.test.js
- * @description Vérifie l’affichage, les limites et les événements de pagination.
+/*
+ * Fichier : src/components/__tests__/PaginationBar.test.js
+ * Rôle    : Vérifie l’affichage, les limites et les événements de pagination.
  */
 
 import { describe, it, expect } from 'vitest'

@@ -1,10 +1,9 @@
-/**
- * @file src/components/_tests_/breweries.test.js
- * @description Vérifie l’URL de recherche, les données renvoyées et la gestion
- *              des entrées vides et des erreurs.
+/*
+ * Fichier : src/components/__tests__/breweries.test.js
+ * Rôle    : Vérifie l’URL de recherche, les données renvoyées et la gestion des entrées vides
+ *           et des erreurs.
  */
 
-// Teste les requêtes de recherche envoyées à Axios
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from 'axios'
 import { searchBreweries } from '../../services/breweries.js'
@@ -13,7 +12,7 @@ vi.mock('axios', () => ({ default: { get: vi.fn() } }))
 
 beforeEach(() => axios.get.mockReset())
 
-describe('US 04 — service de recherche', () => {
+describe('Service de recherche des brasseries', () => {
   it('construit l’URL attendue et renvoie les données', async () => {
     const items = [{ id: '1', name: 'Alpine Beer Company' }]
     axios.get.mockResolvedValueOnce({ data: items })
@@ -48,7 +47,7 @@ describe('US 04 — service de recherche', () => {
     expect(axios.get).not.toHaveBeenCalled()
   })
 
-  it('transmet les erreurs au composant parent', async () => {
+  it('transmet les erreurs à l’appelant', async () => {
     const failure = new Error('Réseau indisponible')
     axios.get.mockRejectedValueOnce(failure)
 

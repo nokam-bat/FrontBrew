@@ -1,9 +1,8 @@
-/**
- * @file src/components/_tests_/SearchBar.test.js
- * @description Vérifie l’affichage, la saisie et la soumission de SearchBar.
+/*
+ * Fichier : src/components/__tests__/SearchBar.test.js
+ * Rôle    : Vérifie l’affichage, la saisie et la soumission de SearchBar.
  */
 
-// Tests unitaires de la barre de recherche
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import SearchBar from '../SearchBar.vue'
@@ -21,7 +20,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-describe('US 04 — SearchBar', () => {
+describe('SearchBar.vue — saisie et soumission de la recherche', () => {
   it('affiche le champ et le bouton', () => {
     const w = render()
 

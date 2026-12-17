@@ -1,7 +1,7 @@
-/**
- * @file src/components/_tests_/BreweryExplorer.test.js
- * @description Vérifie le chargement, les erreurs, les actions et la navigation
- *              de l’explorateur de brasseries.
+/*
+ * Fichier : src/components/__tests__/BreweryExplorer.test.js
+ * Rôle    : Vérifie le chargement, les erreurs, les actions et la navigation de l’explorateur
+ *           de brasseries.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -1,9 +1,8 @@
-/**
- * @file src/components/_tests_/BreweryDetail.test.js
- * @description Vérifie l’affichage des informations et les interactions de la fiche.
+/*
+ * Fichier : src/components/__tests__/BreweryDetail.test.js
+ * Rôle    : Vérifie l’affichage des informations et les interactions de la fiche.
  */
 
-// Tests de la fiche avec des réponses API simulées
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BreweryDetail from '../BreweryDetail.vue'
@@ -24,7 +23,7 @@ const fullBrewery = {
   website_url: 'https://www.brassarti.ch/',
 }
 
-describe('US 09 — BreweryDetail.vue', () => {
+describe('BreweryDetail.vue — informations et retour à la liste', () => {
   it('affiche l’adresse, le téléphone et le site web', () => {
     const wrapper = mount(BreweryDetail, {
       props: { brewery: fullBrewery },

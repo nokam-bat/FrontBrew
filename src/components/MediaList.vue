@@ -1,14 +1,14 @@
-<!-- ==========================================================================
-     Fichier : src/components/MediaList.vue
-     Rôle    : Affiche les cartes des brasseries et le nombre de résultats.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/MediaList.vue
+  Rôle    : Affiche les cartes des brasseries et le nombre de résultats.
+-->
 
 <script setup>
-// Affiche une carte pour chaque brasserie reçue de l’API
 import MediaCard from './MediaCard.vue'
 import ErrorMess from './ErrorMess.vue'
 
-// Reçoit les brasseries et les informations sur les résultats
+// items contient la page visible ; totalCount représente l’ensemble des résultats.
+// hasSearched autorise le message de liste vide après une recherche ou un filtrage.
 defineProps({
   items: { type: Array, default: () => [] },
   hasSearched: { type: Boolean, default: false },
@@ -42,6 +42,7 @@ const emit = defineEmits(['details'])
       </ul>
     </template>
 
+    <!-- Le code 404 illustre une recherche vide ; il ne provient pas d’une réponse HTTP. -->
     <div v-else-if="hasSearched" data-test="empty">
       <ErrorMess
         :code="404"
@@ -64,7 +65,7 @@ const emit = defineEmits(['details'])
   color: var(--muted);
 }
 
-/* Affiche les cartes sur une à trois colonnes selon la largeur disponible */
+/* Adapte le nombre de colonnes à la largeur disponible, avec des cartes de 280 px minimum. */
 .media-list__panel {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

@@ -1,11 +1,9 @@
-<!-- ==========================================================================
-     Fichier : src/components/BreweryFilters.vue
-     Rôle    : Formulaire de filtrage des brasseries par nom, ville, pays
-               et type.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/BreweryFilters.vue
+  Rôle    : Formulaire de filtrage des brasseries par nom, ville, pays et type.
+-->
 
 <script setup>
-// Utilise les types de brasserie acceptés par l’API
 import { reactive, ref } from 'vue'
 import { BREWERY_TYPES } from '../services/breweries.js'
 
@@ -35,7 +33,7 @@ function submitFilters() {
   emit('filter', cleaned)
 }
 
-// Réinitialise les champs et le message de validation
+// Efface le formulaire sans modifier les résultats : aucun événement filter n’est émis.
 function resetFilters() {
   Object.assign(filters, { name: '', city: '', country: '', type: '' })
   message.value = ''

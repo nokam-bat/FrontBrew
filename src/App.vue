@@ -1,8 +1,8 @@
-<!-- ==========================================================================
-     Fichier : src/App.vue
-     Rôle    : Définit la structure commune de l’application : en-tête, contenu
-               affiché selon la route et pied de page.
-     ========================================================================== -->
+<!--
+  Fichier : src/App.vue
+  Rôle    : Définit la structure commune de l’application : en-tête, contenu affiché selon la
+            route et pied de page.
+-->
 
 <script setup>
 import logo from './assets/beer_logo.png'

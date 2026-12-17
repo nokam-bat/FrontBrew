@@ -1,9 +1,8 @@
-/**
- * @file src/components/_tests_/MediaList.test.js
- * @description Vérifie l’affichage des cartes, du compteur et des résultats vides.
+/*
+ * Fichier : src/components/__tests__/MediaList.test.js
+ * Rôle    : Vérifie l’affichage des cartes, du compteur et des résultats vides.
  */
 
-// Tests de la liste et de ses cartes
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MediaList from '../MediaList.vue'

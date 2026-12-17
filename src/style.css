@@ -1,8 +1,8 @@
-/* ============================================================================
+/*
  * Fichier : src/style.css
- * Rôle    : Définit le thème global, la typographie et les styles de base
- *           partagés par les vues et les composants.
- * ============================================================================ */
+ * Rôle    : Définit le thème global, la typographie et les styles de base partagés par les vues
+ *           et les composants.
+ */
 
 :root {
   --bg: #1c130c;

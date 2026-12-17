@@ -1,7 +1,7 @@
-<!-- ==========================================================================
-     Fichier : src/views/BreweryDetailView.vue
-     Rôle    : Charge et affiche les détails d’une brasserie selon son identifiant.
-     ========================================================================== -->
+<!--
+  Fichier : src/views/BreweryDetailView.vue
+  Rôle    : Charge et affiche les détails d’une brasserie selon son identifiant.
+-->
 
 <script setup>
 import { reactive, onMounted, watch } from 'vue'
@@ -35,7 +35,8 @@ async function fetchBrewery(id) {
   }
 }
 
-// Revient à la liste des brasseries
+// Ouvre l’accueil, y compris lorsque la fiche a été ouverte par un lien direct.
+// L’explorateur est recréé et recharge sa première page.
 function goBack() {
   router.push('/')
 }
@@ -44,7 +45,7 @@ onMounted(() => {
   fetchBrewery(route.params.id)
 })
 
-// Recharge les données si l’identifiant change dans l’URL
+// Vue réutilise cette vue entre deux fiches : recharge les données quand l’id change.
 watch(
   () => route.params.id,
   (newId) => {

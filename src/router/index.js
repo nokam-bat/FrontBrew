@@ -1,7 +1,7 @@
-/* ============================================================================
+/*
  * Fichier : src/router/index.js
  * Rôle    : Définit les routes de l’application et crée le routeur Vue.
- * ============================================================================ */
+ */
 
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'

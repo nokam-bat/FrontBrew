@@ -1,6 +1,6 @@
-/**
- * @file src/components/_tests_/ErrorMess.test.js
- * @description Vérifie l’affichage du message d’erreur et de la mascotte.
+/*
+ * Fichier : src/components/__tests__/ErrorMess.test.js
+ * Rôle    : Vérifie l’affichage du message d’erreur et de la mascotte.
  */
 
 import { describe, expect, it } from 'vitest'

@@ -1,8 +1,7 @@
-<!-- ==========================================================================
-     Fichier : src/components/SearchBar.vue
-     Rôle    : Permet de saisir un nom de brasserie et transmet la recherche
-               au composant parent.
-     ========================================================================== -->
+<!--
+  Fichier : src/components/SearchBar.vue
+  Rôle    : Permet de saisir un nom de brasserie et transmet la recherche au composant parent.
+-->
 
 <template>
   <form class="search-bar" role="search" @submit.prevent="submitSearch">
@@ -23,15 +22,13 @@
 <script setup>
 import { ref } from 'vue'
 
-// Crée la barre de recherche
-// Le parent peut désactiver la recherche pendant le chargement
 const props = defineProps({ disabled: Boolean })
 const emit = defineEmits(['search'])
 const query = ref('')
 
 // Transmet le terme de recherche nettoyé au composant parent
 function submitSearch(event) {
-  // Ignore la validation pendant la composition d’un caractère ou le chargement
+  // Pendant la composition d’un caractère, Entrée valide la saisie, pas la recherche.
   if (event?.isComposing || props.disabled) return
 
   const term = query.value.trim()

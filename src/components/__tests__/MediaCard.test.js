@@ -1,9 +1,8 @@
-/**
- * @file src/components/_tests_/MediaCard.test.js
- * @description Vérifie l’affichage des informations et l’événement de détail.
+/*
+ * Fichier : src/components/__tests__/MediaCard.test.js
+ * Rôle    : Vérifie l’affichage des informations et l’événement de détail.
  */
 
-// Tests de la carte d’une brasserie
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MediaCard from '../MediaCard.vue'

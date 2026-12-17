@@ -1,10 +1,9 @@
-/**
- * @file src/services/breweries.js
- * @description Centralise les appels à l’API Open Brewery DB pour rechercher,
- *              filtrer et récupérer les brasseries.
+/*
+ * Fichier : src/services/breweries.js
+ * Rôle    : Fournit la recherche, le filtrage, le chargement d’une fiche et la conversion des
+ *           erreurs API.
  */
 
-// Centralise la recherche dans le service API
 import axios from 'axios'
 
 const BASE_URL = 'https://api.openbrewerydb.org/v1/breweries'
@@ -27,7 +26,8 @@ export function toUserError(error) {
   return { code, message }
 }
 
-// Recherche des brasseries correspondant au terme fourni
+// Renvoie les résultats de recherche ; une saisie vide donne une liste vide.
+// Les erreurs de requête sont transmises au composant appelant.
 export async function searchBreweries(rawQuery) {
   const term = rawQuery.trim()
 
@@ -67,7 +67,7 @@ export async function getBreweryById(id) {
   return response.data
 }
 
-// Construit les paramètres d’URL à partir des filtres renseignés
+// Partage les mêmes paramètres entre la liste filtrée et son décompte /meta.
 export function buildFilterParams(filters = {}) {
   const params = new URLSearchParams()
   const textFilters = {
@@ -76,6 +76,7 @@ export function buildFilterParams(filters = {}) {
     by_country: filters.country,
   }
 
+  // Convertit les espaces en tirets bas (ex. San Diego → San_Diego).
   for (const [param, value] of Object.entries(textFilters)) {
     const term = typeof value === 'string' ? value.trim() : ''
     if (term) params.set(param, term.replace(/\s+/g, '_'))
