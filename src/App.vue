@@ -1,5 +1,10 @@
-<script setup>
+<!-- ==========================================================================
+     Fichier : src/App.vue
+     Rôle    : Définit la structure commune de l’application : en-tête, contenu
+               affiché selon la route et pied de page.
+     ========================================================================== -->
 
+<script setup>
 import logo from './assets/beer_logo.png'
 </script>
 
@@ -10,21 +15,30 @@ import logo from './assets/beer_logo.png'
         <img :src="logo" alt="" class="header__icon" />
         FrontBrew
       </span>
-      <a class="header__link" href="https://www.openbrewerydb.org/" target="_blank" rel="noopener noreferrer">
+
+      <a
+        class="header__link"
+        href="https://www.openbrewerydb.org/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         À propos des données
       </a>
     </div>
   </header>
 
-  <main class="main"> 
-    
+  <main class="main">
     <!-- Affiche la page correspondant à la route actuelle -->
     <RouterView />
   </main>
 
   <footer class="footer">
     Données :
-    <a href="https://www.openbrewerydb.org/" target="_blank" rel="noopener noreferrer">
+    <a
+      href="https://www.openbrewerydb.org/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       Open Brewery DB
     </a>
     · Projet FrontBrew, CPNV
@@ -40,6 +54,7 @@ import logo from './assets/beer_logo.png'
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(8px);
 }
+
 .header__inner {
   display: flex;
   align-items: center;
@@ -49,6 +64,7 @@ import logo from './assets/beer_logo.png'
   margin: 0 auto;
   padding: 0 20px;
 }
+
 .header__brand {
   display: inline-flex;
   align-items: center;
@@ -58,24 +74,29 @@ import logo from './assets/beer_logo.png'
   font-weight: 600;
   color: var(--beige);
 }
+
 .header__icon {
   width: 100px;
   height: 100px;
   object-fit: contain;
 }
+
 .header__link {
   font-size: 14px;
   color: var(--muted);
   text-decoration: none;
 }
+
 .header__link:hover {
   color: var(--text);
 }
+
 .main {
   flex: 1;
   width: 100%;
   padding-bottom: 56px;
 }
+
 .footer {
   padding: 20px;
   font-size: 13px;

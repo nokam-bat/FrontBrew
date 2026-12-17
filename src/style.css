@@ -1,12 +1,18 @@
+/* ============================================================================
+ * Fichier : src/style.css
+ * Rôle    : Définit le thème global, la typographie et les styles de base
+ *           partagés par les vues et les composants.
+ * ============================================================================ */
+
 :root {
   --bg: #1c130c;
   --header: #24170e;
   --panel: rgba(30, 20, 13, 0.9);
   --line: rgba(243, 233, 216, 0.14);
-  --brown: #68320f; /* bouton principal */
+  --brown: #68320f; /* Bouton principal */
   --brown-hover: #7d3e14;
-  --beige: #f3d3ae; /* bouton secondaire */
-  --amber: #e0a046; /* liens, focus */
+  --beige: #f3d3ae; /* Bouton secondaire */
+  --amber: #e0a046; /* Liens et focus */
   --text: #f3e9d8;
   --muted: rgba(243, 233, 216, 0.65);
   --danger: #f2a395;
@@ -17,10 +23,12 @@
   font-size: 16px;
   line-height: 1.55;
   color: var(--text);
+  /* Harmonise les contrôles natifs et les barres de défilement avec le thème */
   color-scheme: dark;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Inclut les bordures et le padding dans les dimensions des éléments */
 *,
 *::before,
 *::after {
@@ -33,6 +41,7 @@ body {
   background: var(--bg);
 }
 
+/* Étire l’application sur la hauteur de l’écran et place le pied de page en bas */
 #app {
   min-height: 100vh;
   display: flex;
@@ -54,11 +63,12 @@ a {
   color: var(--amber);
   text-underline-offset: 3px;
 }
+
 a:hover {
   color: var(--beige);
 }
 
-/* Boutons : style par défaut (secondaire) */
+/* Boutons par défaut */
 button {
   font: inherit;
   padding: 0.55rem 1rem;
@@ -71,16 +81,18 @@ button {
     background 0.15s,
     border-color 0.15s;
 }
+
 button:hover:not(:disabled) {
   border-color: rgba(243, 233, 216, 0.4);
   background: rgba(243, 233, 216, 0.05);
 }
+
 button:disabled {
   opacity: 0.5;
   cursor: wait;
 }
 
-/* Champs de saisie */
+/* Champs de saisie : fond clair pour améliorer la lisibilité */
 input,
 select {
   font: inherit;
@@ -90,9 +102,11 @@ select {
   border: 1px solid transparent;
   border-radius: 8px;
 }
+
 input::placeholder {
   color: #8a7a68;
 }
+
 input:focus,
 select:focus {
   outline: none;
@@ -104,11 +118,13 @@ label {
   color: var(--muted);
 }
 
+/* Signale le focus clavier sans remplacer les styles de focus des champs */
 :focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
 
+/* Réduit les animations si l’utilisateur a activé cette préférence système */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

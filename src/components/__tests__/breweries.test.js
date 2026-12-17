@@ -1,9 +1,16 @@
-// US 04 : tester l'url transmise à Axios
+/**
+ * @file src/components/_tests_/breweries.test.js
+ * @description Vérifie l’URL de recherche, les données renvoyées et la gestion
+ *              des entrées vides et des erreurs.
+ */
+
+// Teste les requêtes de recherche envoyées à Axios
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import axios from 'axios'
 import { searchBreweries } from '../../services/breweries.js'
 
 vi.mock('axios', () => ({ default: { get: vi.fn() } }))
+
 beforeEach(() => axios.get.mockReset())
 
 describe('US 04 — service de recherche', () => {
@@ -15,16 +22,17 @@ describe('US 04 — service de recherche', () => {
 
     expect(axios.get).toHaveBeenCalledTimes(1)
     expect(axios.get).toHaveBeenCalledWith(
-      'https://api.openbrewerydb.org/v1/breweries/search?query=Alpine'
+      'https://api.openbrewerydb.org/v1/breweries/search?query=Alpine',
     )
     expect(result).toEqual(items)
   })
 
-  it('encode accents, espaces, & et + sans créer de paramètre parasite', async () => {
+  it('encode les caractères spéciaux sans créer de paramètre supplémentaire', async () => {
     axios.get.mockResolvedValueOnce({ data: [] })
     await searchBreweries('  Brasserie du Léman & Fils+  ')
 
     expect(axios.get).toHaveBeenCalledTimes(1)
+
     const url = new URL(axios.get.mock.calls[0][0])
     expect(url.origin).toBe('https://api.openbrewerydb.org')
     expect(url.pathname).toBe('/v1/breweries/search')
@@ -35,14 +43,17 @@ describe('US 04 — service de recherche', () => {
     expect(url.toString()).toContain('%2B')
   })
 
-  it.each(['', '   '])('ne contacte pas Axios pour %j', async (value) => {
+  it.each(['', '   '])('n’appelle pas Axios pour %j', async (value) => {
     expect(await searchBreweries(value)).toEqual([])
     expect(axios.get).not.toHaveBeenCalled()
   })
 
-  it('transmet les erreurs au parent', async () => {
+  it('transmet les erreurs au composant parent', async () => {
     const failure = new Error('Réseau indisponible')
     axios.get.mockRejectedValueOnce(failure)
-    await expect(searchBreweries('Alpine')).rejects.toThrow('Réseau indisponible')
+
+    await expect(searchBreweries('Alpine')).rejects.toThrow(
+      'Réseau indisponible',
+    )
   })
 })

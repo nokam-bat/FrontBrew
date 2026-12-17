@@ -1,8 +1,13 @@
+<!-- ==========================================================================
+     Fichier : src/views/BreweryDetailView.vue
+     Rôle    : Charge et affiche les détails d’une brasserie selon son identifiant.
+     ========================================================================== -->
+
 <script setup>
 import { reactive, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BreweryDetail from '../components/BreweryDetail.vue'
-import { getBreweryById } from '../services/breweries.js'
+import { getBreweryById, toUserError } from '../services/breweries.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -13,21 +18,24 @@ const state = reactive({
   error: null,
 })
 
+// Charge les données de la brasserie et met à jour l’état de la vue
 async function fetchBrewery(id) {
   if (!id) return
+
   state.isLoading = true
   state.error = null
   state.brewery = null
+
   try {
     state.brewery = await getBreweryById(id)
   } catch (err) {
-    state.error = err
-    // console.error(err) // utile pour le débuggage
+    state.error = toUserError(err)
   } finally {
     state.isLoading = false
   }
 }
 
+// Revient à la liste des brasseries
 function goBack() {
   router.push('/')
 }
@@ -36,6 +44,7 @@ onMounted(() => {
   fetchBrewery(route.params.id)
 })
 
+// Recharge les données si l’identifiant change dans l’URL
 watch(
   () => route.params.id,
   (newId) => {
@@ -108,10 +117,14 @@ watch(
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation: none; }
+  .spinner {
+    animation: none;
+  }
 }
 </style>

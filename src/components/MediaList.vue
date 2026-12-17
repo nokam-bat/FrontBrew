@@ -1,18 +1,21 @@
-<script setup>
-// US 05 – Conteneur : affiche une MediaCard par brasserie reçue de l'API
-import MediaCard from './MediaCard.vue'
-import ErrorMess from './ErrorMess.vue';
+<!-- ==========================================================================
+     Fichier : src/components/MediaList.vue
+     Rôle    : Affiche les cartes des brasseries et le nombre de résultats.
+     ========================================================================== -->
 
+<script setup>
+// Affiche une carte pour chaque brasserie reçue de l’API
+import MediaCard from './MediaCard.vue'
+import ErrorMess from './ErrorMess.vue'
+
+// Reçoit les brasseries et les informations sur les résultats
 defineProps({
-  // Tableau de brasseries tel que renvoyé par l'API Open Brewery DB
   items: { type: Array, default: () => [] },
-  // true après une recherche : permet d'afficher « aucun résultat »
   hasSearched: { type: Boolean, default: false },
-  // nombre total de résultats (liste complète, filtres ou recherche)
   totalCount: { type: Number, default: null },
 })
 
-// On fait remonter le clic « Voir les détails » au composant parent
+// Transmet au parent l’identifiant de la brasserie sélectionnée
 const emit = defineEmits(['details'])
 </script>
 
@@ -21,22 +24,30 @@ const emit = defineEmits(['details'])
     <template v-if="items.length">
       <p class="media-list__count" data-test="count">
         <template v-if="totalCount !== null">
-          {{ items.length }} affichée{{ items.length > 1 ? 's' : '' }} sur {{ totalCount }} résultat{{ totalCount > 1 ?
-            's' : '' }}
+          {{ items.length }} affichée{{ items.length > 1 ? 's' : '' }} sur
+          {{ totalCount }} résultat{{ totalCount > 1 ? 's' : '' }}
         </template>
         <template v-else>
           {{ items.length }} résultat{{ items.length > 1 ? 's' : '' }}
         </template>
       </p>
+
       <ul class="media-list__panel">
-        <MediaCard v-for="brewery in items" :key="brewery.id" :brewery="brewery"
-          @details="(id) => emit('details', id)" />
+        <MediaCard
+          v-for="brewery in items"
+          :key="brewery.id"
+          :brewery="brewery"
+          @details="(id) => emit('details', id)"
+        />
       </ul>
     </template>
 
-    <div v-else-if="hasSearched">
-      <ErrorMess :code="404" title="Not Found"
-        message="Aucun élément correspondant à votre recherche n'a été trouvé. Essayez une autre recherche." />
+    <div v-else-if="hasSearched" data-test="empty">
+      <ErrorMess
+        :code="404"
+        title="Not found"
+        message="Aucun élément correspondant à votre recherche n'a été trouvé. Essayez une autre recherche."
+      />
     </div>
   </section>
 </template>
@@ -53,7 +64,7 @@ const emit = defineEmits(['details'])
   color: var(--muted);
 }
 
-/* Grille de cartes : 1 à 3 colonnes selon la largeur */
+/* Affiche les cartes sur une à trois colonnes selon la largeur disponible */
 .media-list__panel {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

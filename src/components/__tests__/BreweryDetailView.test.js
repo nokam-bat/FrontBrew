@@ -1,3 +1,8 @@
+/**
+ * @file src/components/_tests_/BreweryDetailViews.test.js
+ * @description Vérifie le chargement, les erreurs et la navigation de la fiche.
+ */
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
@@ -8,7 +13,7 @@ vi.mock('axios', () => ({
   default: { get: vi.fn() },
 }))
 
-// Permet de vérifier l'écran pendant que la requête attend.
+// Permet de contrôler le moment où la requête se termine
 function deferred() {
   let resolve
   let reject
@@ -105,7 +110,7 @@ describe('BreweryDetailView', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
   })
 
-    it.each([
+  it.each([
     [
       'brasserie introuvable',
       { response: { status: 404 } },
@@ -124,34 +129,32 @@ describe('BreweryDetailView', () => {
       'ERR_NETWORK',
       'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.',
     ],
-  ])('affiche le message et le code après une %s', async (
-    _label,
-    failure,
-    code,
-    message,
-  ) => {
-    const request = deferred()
-    axios.get.mockReturnValueOnce(request.promise)
+  ])(
+    'affiche le message et le code après une %s',
+    async (_label, failure, code, message) => {
+      const request = deferred()
+      axios.get.mockReturnValueOnce(request.promise)
 
-    await render()
+      await render()
 
-    expect(wrapper.find('[role="status"]').exists()).toBe(true)
+      expect(wrapper.find('[role="status"]').exists()).toBe(true)
 
-    request.reject(failure)
-    await flushPromises()
+      request.reject(failure)
+      await flushPromises()
 
-    const alert = wrapper.get('[role="alert"]')
+      const alert = wrapper.get('[role="alert"]')
 
-    expect(alert.text()).toContain(message)
-    expect(alert.text()).toContain(`Code : ${code}`)
-    expect(wrapper.find('[role="status"]').exists()).toBe(false)
-    expect(wrapper.find('[data-test="detail"]').exists()).toBe(false)
+      expect(alert.text()).toContain(message)
+      expect(alert.text()).toContain(`Code : ${code}`)
+      expect(wrapper.find('[role="status"]').exists()).toBe(false)
+      expect(wrapper.find('[data-test="detail"]').exists()).toBe(false)
 
-    await alert.get('a').trigger('click')
-    await flushPromises()
+      await alert.get('a').trigger('click')
+      await flushPromises()
 
-    expect(router.currentRoute.value.path).toBe('/')
-  })
+      expect(router.currentRoute.value.path).toBe('/')
+    },
+  )
 
   it('recharge la fiche lorsque l’identifiant change', async () => {
     axios.get.mockResolvedValueOnce({ data: brewery })

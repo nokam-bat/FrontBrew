@@ -1,17 +1,24 @@
+<!-- ==========================================================================
+     Fichier : src/components/BreweryExplorer.vue
+     Rôle    : Orchestre la recherche, les filtres, la pagination et
+               l’affichage de la liste des brasseries.
+     ========================================================================== -->
+
 <script setup>
 import { reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import MediaList from '../components/MediaList.vue'
 import ErrorMess from './ErrorMess.vue'
-import SearchBar from '../components/SearchBar.vue' // importer le composant de barre de recherche
+import SearchBar from '../components/SearchBar.vue'
 import BreweryFilters from '../components/BreweryFilters.vue'
 import {
   searchBreweries as searchBreweriesApi,
   filterBreweries as filterBreweriesApi,
-  buildFilterParams
-} from '../services/breweries.js' //  importation de la fonction qui apelle l'API
-import PaginationBar from './PaginationBar.vue' // appelle la pagination
+  buildFilterParams,
+  toUserError,
+} from '../services/breweries.js'
+import PaginationBar from './PaginationBar.vue'
 
 const router = useRouter()
 
@@ -22,15 +29,15 @@ const state = reactive({
   error: null,
   isLoading: false,
   hasSearched: false,
-  page: 1, // page actuelle
-  perPage: 21, // nombre de brasseries par page
+  page: 1,
+  perPage: 21,
   totalPages: null,
-  activeFilters: null, // mémorise les filtres actuellement appliqués pour les conserver lorsqu'on change de page
-  isPaginated: true, // indique si la pagination est active
-  totalCount: null
+  activeFilters: null,
+  isPaginated: true,
+  totalCount: null,
 })
 
-// pagination côté client
+//  La recherche renvoie tous les résultats ; les pages sont découpées côté client.
 function sliceSearchPage(page) {
   const start = (page - 1) * state.perPage
   const end = start + state.perPage
@@ -38,73 +45,53 @@ function sliceSearchPage(page) {
   state.page = page
 }
 
-// change de page en conservant les filtres actifs
+// Change de page en conservant le mode d’affichage et les filtres actifs
 function goToPage(newPage) {
   if (state.allSearchResults.length > 0) {
     sliceSearchPage(newPage)
     return
   }
+
   return loadBreweries(newPage, state.activeFilters)
 }
 
-// erreurs
-// Notes : Dans la doc de l'API, ils ne disent pas quelles erreurs sont renvoyées quand.
+// Convertit une erreur API/technique ou HTTP en informations affichables
 function formatFallbackError(error) {
-  const status = error.response?.status
-
-  let title = error.name || 'UNKNOWN_ERROR'
-  let message = 'Une erreur inattendue est survenue.'
-
-  // Erreur 422
-  if (status === 422) {
-    title = 'Unprocessable Content'
-    message = 'Au moins un des champs est invalide. Il faut au moins 3 caractères par champs pour effectuer une recherche ou filtrer.'
-  }
-  // Erreur réseau
-  else if (error.code === 'ERR_NETWORK') {
-    title = 'Network Error',
-      message = 'Impossible de joindre le serveur. Vérifie ta connexion et réessaie.'
-  }
-  // Autre erreur
-  else if (error.response) {
-    message = 'Le serveur ne peut pas traiter la demande. Réessaie plus tard.'
-  }
-
-  // Ce qui peut être utilisé par le composant ErrorMess
+  const { code, message } = toUserError(error)
+  const title = code === 'ERR_NETWORK'
+    ? 'Network Error'
+    : code === 422
+      ? 'Unprocessable Content'
+      : error.name || 'Erreur'
   return {
-    code: status || error.code || 'UNKNOWN_ERROR',
+    code,
     title,
-    message
+    message,
   }
 }
 
-// récupérer les brasseries avec ou sans filtres selon la page demandée
+// Charge une page de brasseries (filtrée ou complète) et calcule le nombre de pages via /meta
 async function loadBreweries(page, filters) {
-  // empêche plusieurs requêtes simultanées
   if (state.isLoading) return
   state.isLoading = true
 
   try {
-    // réinitialise les erreurs précédentes (si y'en a eu) et l'éventuelle recherche précédente
     state.error = null
     state.allSearchResults = []
     state.totalPages = null
     state.totalCount = null
 
     if (filters) {
-      // Récupérer les brasseries avec les filtres actifs et la pagination
-      state.breweries = await filterBreweriesApi(
-        filters,
-        state.perPage,
-        page
-      )
-      // Récupérer le total correspondant aux mêmes filtres
+
+      // Récupère le total correspondant aux filtres pour calculer totalPages
+      state.breweries = await filterBreweriesApi(filters, state.perPage, page)
       const metaParams = buildFilterParams(filters)
       if ([...metaParams.keys()].length) {
         const metaRes = await axios.get(
-          `https://api.openbrewerydb.org/v1/breweries/meta?${metaParams.toString()}`
+          `https://api.openbrewerydb.org/v1/breweries/meta?${metaParams.toString()}`,
         )
         const total = Number(metaRes.data.total)
+
         if (!Number.isNaN(total)) {
           state.totalCount = total
           state.totalPages = Math.max(1, Math.ceil(total / state.perPage))
@@ -114,15 +101,14 @@ async function loadBreweries(page, filters) {
         state.totalPages = 1
       }
     } else {
-      // si aucun filtre n'est appliqué on récupère toutes les brasseries de la page demandée
+      // // Requêtes parallèles pour charger la page courante et le total global de brasseries
       const [response, metaRes] = await Promise.all([
         axios.get(
-          `https://api.openbrewerydb.org/v1/breweries?page=${page}&per_page=${state.perPage}`
+          `https://api.openbrewerydb.org/v1/breweries?page=${page}&per_page=${state.perPage}`,
         ),
-        axios.get('https://api.openbrewerydb.org/v1/breweries/meta')
+        axios.get('https://api.openbrewerydb.org/v1/breweries/meta'),
       ])
 
-      // stocke le tableau de brasseries renvoyées par l'API
       state.breweries = response.data
 
       const total = Number(metaRes.data.total)
@@ -131,55 +117,46 @@ async function loadBreweries(page, filters) {
         state.totalPages = Math.max(1, Math.ceil(total / state.perPage))
       }
     }
-    // mets à jour le numéro de la page actuelle
-    state.page = page
-    // conserve une copie des filtres pour les prochains changement de page
-    // ou null si aucun filtre n'est appliqué
-    state.activeFilters = filters ? { ...filters } : null
-    // affiche les résultats
-    state.showBreweries = true
-    // indique si une recherche par filtres a été effectuée
-    state.hasSearched = filters !== null
-    // active la barre de pagination
-    state.isPaginated = true
 
+    state.page = page
+    state.activeFilters = filters ? { ...filters } : null
+    state.showBreweries = true
+    state.hasSearched = filters !== null
+    state.isPaginated = true
   } catch (error) {
-    // transforme l'erreur API en message compréhensible
     state.error = formatFallbackError(error)
     console.error(error)
   } finally {
-    // termine le chargement, que la requête ait réussi ou échoué
     state.isLoading = false
   }
 }
 
-
-// Récupérer toutes les brasseries
+// Affiche la première page de toutes les brasseries
 function showAllBreweries() {
   return loadBreweries(1, null)
 }
 
-// Cache le résultat des brasseries
-function HideBreweries() {
+// Masque les résultats affichés sans perdre l'état courant
+function hideBreweries() {
   state.error = null
   state.showBreweries = false
 }
 
-// Chercher les brasseries en fonction de la requête de recherche (ex tester avec : Brouwhuys)
+// Lance une recherche textuelle et prépare la pagination côté client
+// (Recherche les brasseries correspondant au terme saisi)
 async function searchBreweries(term) {
-  // US 04 : ne rien envoyer si le texte est vide.
   if (typeof term !== 'string' || !term.trim()) return
   if (state.isLoading) return
+
   state.isLoading = true
+
   try {
     state.error = null
     const results = await searchBreweriesApi(term.trim())
     state.allSearchResults = results
-    state.totalPages = results.length > 0
-      ? Math.ceil(results.length / state.perPage)
-      : 1
+    state.totalPages =
+      results.length > 0 ? Math.ceil(results.length / state.perPage) : 1
     sliceSearchPage(1)
-    // le service renvoie directement le tableau.
     state.showBreweries = true
     state.totalCount = results.length
     state.hasSearched = true
@@ -193,21 +170,21 @@ async function searchBreweries(term) {
   }
 }
 
-// Prend une brewerie aléatoire
+// Récupère une brasserie aléatoire (pagination désactivée car résultat unique)
 async function getRandomBrewery() {
   if (state.isLoading) return
   state.isLoading = true
+
   try {
     state.error = null
     const response = await axios.get(
-      'https://api.openbrewerydb.org/v1/breweries/random'
+      'https://api.openbrewerydb.org/v1/breweries/random',
     )
     state.breweries = response.data
     state.allSearchResults = []
     state.totalPages = null
     state.totalCount = null
     state.showBreweries = true
-    // Désactive la pagination pour une brasserie aléatoire.
     state.page = 1
     state.activeFilters = null
     state.hasSearched = false
@@ -220,14 +197,12 @@ async function getRandomBrewery() {
   }
 }
 
-// chercher avec les filtres de l'API (by_name accepte une partie du nom)
+// Applique les filtres et revient à la première page Applique les filtres (ou repasse en liste complète si aucun filtre n’est actif)
 function filterBreweries(filters) {
-  return loadBreweries(
-    1, // chaque fois que l'utilisateur applique de nouveaux filtres, la pagination revient à 1 
-    Object.keys(filters).length ? filters : null
-  )
+  return loadBreweries(1, Object.keys(filters).length ? filters : null)
 }
 
+// Navigue vers la fiche détaillée de la brasserie sélectionnée
 function goToBreweryDetails(breweryId) {
   router.push(`/breweries/${breweryId}`)
 }
@@ -237,10 +212,8 @@ onMounted(() => {
 })
 </script>
 
-
 <template>
   <div class="page">
-    <!-- Design : bandeau d'accueil avec la recherche -->
     <section class="hero">
       <div class="container hero__inner">
         <h1 class="hero__title">Trouvez une brasserie proche de chez vous</h1>
@@ -248,18 +221,20 @@ onMounted(() => {
           Cherchez par nom, ville ou pays parmi les brasseries référencées par Open Brewery DB.
         </p>
 
-        <!-- US 04 : la nouvelle barre de recherche transmet le texte à SearchBreweries. -->
         <SearchBar :disabled="state.isLoading" @search="searchBreweries" />
-        <!-- @search écoute le text envoyé par SearchBar et disabled bloque la barre pendant le chargement -->
 
-        <!-- Boutons pour afficher ou cacher les brasseries -->
         <div class="toolbar">
-          <button :disabled="state.isLoading" @click="showAllBreweries">Voir tout</button>
-          <button :disabled="state.isLoading" @click="HideBreweries">Cacher tout</button>
-          <button :disabled="state.isLoading" @click="getRandomBrewery">Brasserie aléatoire</button>
+          <button :disabled="state.isLoading" @click="showAllBreweries">
+            Voir tout
+          </button>
+          <button :disabled="state.isLoading" @click="hideBreweries">
+            Cacher tout
+          </button>
+          <button :disabled="state.isLoading" @click="getRandomBrewery">
+            Brasserie aléatoire
+          </button>
         </div>
 
-        <!-- US 09 : filtres de l'API (partie du nom, ville, pays, type) -->
         <details class="advanced">
           <summary>Filtres avancés</summary>
           <BreweryFilters :disabled="state.isLoading" @filter="filterBreweries" />
@@ -267,49 +242,60 @@ onMounted(() => {
       </div>
     </section>
 
-    <!-- Design : zone des résultats -->
     <section class="container results">
-      <!-- US 06 : ce bloc existe seulement pendant la requête. -->
       <div v-if="state.isLoading" class="loader" role="status" data-test="loader">
         <span class="spinner" aria-hidden="true"></span>
         Chargement des brasseries...
       </div>
 
-
-      <!-- US 06 : expliquer l'échec avec un message d'erreur et un code. -->
       <div v-if="state.error && !state.isLoading" role="alert" data-test="error">
-        <ErrorMess :code="state.error.code" :title="state.error.title" :message="state.error.message" />
+        <ErrorMess
+          :code="state.error.code"
+          :title="state.error.title"
+          :message="state.error.message"
+        />
       </div>
-      <!-- Affichage des brasseries (US 05 : MediaList + MediaCard) -->
-      <MediaList v-if="state.showBreweries && !state.error && !state.isLoading" :items="state.breweries"
-        :has-searched="state.hasSearched" :total-count="state.totalCount" @details="goToBreweryDetails" />
 
-      <!-- Barre de pagination -->
+      <MediaList
+        v-if="state.showBreweries && !state.error && !state.isLoading"
+        :items="state.breweries"
+        :has-searched="state.hasSearched"
+        :total-count="state.totalCount"
+        @details="goToBreweryDetails"
+      />
+
       <PaginationBar
-        v-if="state.isPaginated && state.showBreweries && !state.error && !state.isLoading && (state.breweries.length > 0 || state.page > 1)"
-        :page="state.page" :total-pages="state.totalPages" :has-more="state.breweries.length === state.perPage"
-        :disabled="state.isLoading" @change-page="goToPage" />
+        v-if="
+          state.isPaginated &&
+          state.showBreweries &&
+          !state.error &&
+          !state.isLoading &&
+          (state.breweries.length > 0 || state.page > 1)
+        "
+        :page="state.page"
+        :total-pages="state.totalPages"
+        :has-more="state.breweries.length === state.perPage"
+        :disabled="state.isLoading"
+        @change-page="goToPage"
+      />
     </section>
-
   </div>
 </template>
 
-
-<!-- US 06 : dessin du spinner-->
 <style scoped>
-/* US 06 : cercle visible pendant le chargement. */
+/* Indicateur affiché pendant le chargement des brasseries */
 .spinner {
   display: inline-block;
   width: 1.25rem;
   height: 1.25rem;
-  margin-right: .5rem;
+  margin-right: 0.5rem;
   border: 3px solid var(--line);
   border-top-color: var(--amber);
   border-radius: 50%;
-  animation: spin .8s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
-/* ---------- Design ---------- */
+/* Conteneur principal centré */
 .container {
   width: 100%;
   max-width: 1100px;
@@ -317,11 +303,16 @@ onMounted(() => {
   padding: 0 20px;
 }
 
-/* Bandeau d'accueil : photo du bar (maquette) + dégradé vers le fond */
+/* Bandeau d’accueil avec fond fondu vers la couleur principale */
 .hero {
   padding: 72px 0 40px;
   background:
-    linear-gradient(180deg, rgba(28, 19, 12, 0.55) 0%, rgba(28, 19, 12, 0.85) 70%, var(--bg) 100%),
+    linear-gradient(
+      180deg,
+      rgba(28, 19, 12, 0.55) 0%,
+      rgba(28, 19, 12, 0.85) 70%,
+      var(--bg) 100%
+    ),
     url('../assets/bar-bg.jpg') center 35% / cover;
 }
 
@@ -336,8 +327,8 @@ onMounted(() => {
 }
 
 .hero__subtitle {
-  margin: 12px auto 28px;
   max-width: 560px;
+  margin: 12px auto 28px;
   color: var(--muted);
 }
 
@@ -356,7 +347,7 @@ onMounted(() => {
   border-radius: 999px;
 }
 
-/* Filtres repliables */
+/* Panneau repliable des filtres avancés */
 .advanced {
   margin-top: 18px;
   text-align: left;
@@ -372,6 +363,7 @@ onMounted(() => {
   list-style: none;
 }
 
+/* Masque la flèche native pour gérer l’indicateur d’ouverture via ::after */
 .advanced summary::-webkit-details-marker {
   display: none;
 }
@@ -403,15 +395,13 @@ onMounted(() => {
   }
 }
 
-/* US 06 : faire tourner le cercle. */
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-/* Respecter les préférences de réduction des animations.
-   Le texte de chargement reste visible. */
+/* Accessibilité : coupe l’animation si la réduction des mouvements est demandée */
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation: none;
