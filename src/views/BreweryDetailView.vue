@@ -2,6 +2,7 @@
 import { reactive, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BreweryDetail from '../components/BreweryDetail.vue'
+import { getBreweryById } from '../services/breweries.js'
 
 const route = useRoute()
 const router = useRouter()
