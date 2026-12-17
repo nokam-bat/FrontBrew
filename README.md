@@ -18,6 +18,11 @@ Projet réalisé par :
 - Julie
 - Camille
 
+## Qui à fait quoi ?
+
+- Noor : Pagination, Retour en arrière et Historique
+- Camille : Détails et erreurs
+- Julie : Recherches et filtres
 
 ## Utilisation de l’IA
 Voici l’utilisation de l’IA pour les différents membres du groupe (et quelle IA a été utilisée).
