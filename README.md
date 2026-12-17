@@ -282,6 +282,9 @@ L'organisation des dossiers et des fichiers sera définie progressivement au fur
 
 Cette section sera complétée lorsque la structure du projet aura été créée et validée par l'équipe.
 
+## Model C4 généré par gitdiagram.com
+[![Architecture diagram of nokam-bat/frontbrew](https://gitdiagram.com/nokam-bat/frontbrew/diagram.png)](https://gitdiagram.com/nokam-bat/frontbrew?utm_source=readme&utm_medium=picture)
+
 ## Travail collaboratif
 
 Quelques bonnes pratiques à respecter pendant le développement :
