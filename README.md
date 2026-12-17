@@ -291,8 +291,6 @@ FrontBrew/
 ├── package-lock.json
 ├── package.json
 ├── vite.config.js
-├── public/
-│   └── beer_logo.png
 └── src/
     ├── assets/
     │   ├── bar-bg.jpg
